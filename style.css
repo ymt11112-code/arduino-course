@@ -49,3 +49,41 @@ svg.board{width:100%;min-width:520px}.pcb{fill:var(--soft);stroke:var(--brand);s
 #sync{font-size:12px;opacity:.85;white-space:nowrap}@media (max-width:480px){#sync{font-size:10px}}
 
 #mycode{width:100%;font-family:Consolas,monospace;font-size:14px}
+
+/* ---------- 親切版外觀 ---------- */
+:root{--bg:#f5faf9;--line:#dbe9e6;--brand:#0b6e69;--accent:#ffc53d;--shadow:0 2px 10px rgba(20,48,47,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#121817;--line:#2e3d3b;--brand:#6fd0c4;--accent:#ffc53d;--shadow:none}}
+body{font-size:17px}
+header{background:linear-gradient(100deg,#0b6e69,#128c80);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+nav{scrollbar-width:thin}nav a{display:flex;gap:8px;align-items:center;padding:7px 10px}nav a:hover{background:var(--soft)}
+.ic{width:1.5em;flex:none;text-align:center}
+main{max-width:900px}h2{font-size:27px}h3{border-bottom:0;margin:36px 0 10px;scroll-margin-top:72px;display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:var(--accent);color:#2b2100;font-size:16px}
+.card{border-radius:16px;box-shadow:var(--shadow)}details,fieldset,.code{border-radius:14px}.warn,.note{border-radius:16px}
+button,.btn{border-width:1.5px;border-radius:999px;padding:8px 18px;transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled),.btn:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#2b2100;font-weight:700}
+.textbtn{border:0;background:none;padding:0 4px;min-height:0;text-decoration:underline;color:var(--brand)}
+.hero{background:var(--soft);border-radius:22px;padding:22px 24px;margin-bottom:16px}.hero h2{margin:0}.hero .actions{display:flex;gap:10px;flex-wrap:wrap}
+.hero .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 0;font-size:15px}.hero progress{flex:1;min-width:160px}
+.lesson-hero{display:flex;gap:18px;align-items:flex-start}.lesson-hero p{margin:4px 0}.lesson-hero .big{font-size:48px}
+.big{font-size:34px;line-height:1.2}
+.jumps{display:flex;flex-wrap:wrap;gap:8px}.jumps button{min-height:34px;padding:3px 13px;font-size:14px;border-color:var(--line)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.how .card{margin:0;text-align:center}.how b{display:block}
+.stage h4{margin:22px 0 0;font-size:18px}.stage h4 small{margin-left:10px;font-weight:400;font-size:14px;color:var(--mute)}.stage .grid{margin-top:10px}
+.card.link.lesson{border-top:6px solid var(--hue,var(--brand));transition:transform .12s}.card.link.lesson:hover{transform:translateY(-3px)}
+.lesson b{font-size:17px}.card.link.lesson .goal{font-size:14px}.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.card.link .meta{flex:0}
+.tag{border-radius:999px;padding:1px 10px;font-size:13px;background:var(--bg);border:1px solid var(--line)}.tag.doing{background:var(--warn)}.tag.done{background:var(--soft);color:var(--ok);font-weight:700}
+.s0{--hue:#f0a202}.s1{--hue:#2a9d8f}.s2{--hue:#3a86d4}.s3{--hue:#8a6fd1}.s4{--hue:#d45d79}.s5{--hue:#e76f51}
+.stepbar{display:flex;gap:10px;align-items:center;margin:0}.stepbar progress{max-width:260px}
+ol.steps{list-style:none;padding:0;counter-reset:st}ol.steps li{counter-increment:st;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0}
+ol.steps label{margin:0;padding:12px 14px}ol.steps label span::before{content:counter(st) ". ";font-weight:700}
+ol.steps li:has(input:checked){background:var(--soft)}
+input[type=checkbox],input[type=radio]{width:21px;height:21px}
+header a small{color:#fff}
+@media (max-width:600px){.hero{padding:16px}.lesson-hero{flex-direction:column;gap:4px}h2{font-size:23px}}
+.card.link .big{font-size:36px;flex:none}.card.link .tag{flex:none;white-space:nowrap;font-size:13px}
+progress{appearance:none;-webkit-appearance:none;border:0;border-radius:99px;overflow:hidden;background:var(--line);height:12px}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--brand);border-radius:99px}progress::-moz-progress-bar{background:var(--brand)}
+.hero progress::-webkit-progress-bar{background:var(--card)}
+@media (max-width:480px){.who{font-size:0;gap:0}.who select{font-size:14px}header h1{font-size:15px}header{gap:8px;padding:8px 10px}}

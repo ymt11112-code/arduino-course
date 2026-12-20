@@ -14,6 +14,13 @@ const partName = id => (PARTS.find(p => p[0] === id) || [id, id])[1];
 // 沒有手動勾選過時，以照片盤點結果為預設
 const has = id => S.parts[id] !== undefined ? S.parts[id] : (PARTS.find(p => p[0] === id) || [])[2] === 'yes';
 
+const ICON = { home: '🏠', board: '🧭', l0: '💡', l1: '🚦', l2: '⏱️', l3: '🌈', l4: '📡', l5: '🌡️', l6: '🗑️', l7: '📺', l8: '🔑', l9: '🔊', e1: '🦇', e2: '🔬', c1: '🏆',
+  value: '🤔', parts: '🧰', console: '🖥️', sound: '📈', led: '🌟', portfolio: '📒', interview: '🎤', advanced: '🚀', recorder: '📷', cloud: '☁️', report: '💾' };
+const STAGE = { 入門: '先讓燈亮起來，認識程式怎麼指揮板子', 感測: '讓作品看得到距離、感覺得到溫度', 控制: '讓作品動起來、聽遙控器指揮',
+  整合: '把好幾個零件組成一個完整的作品', 物理實驗: '用自己做的裝置量出物理數值', 總整專題: '解決一個生活中的問題' };
+const icon = id => `<span class="ic" aria-hidden="true">${ICON[id] || '•'}</span>`;
+const reportName = () => S.mode === 'teacher' ? '試做報告與備份' : '備份進度';
+
 const themeKey = () => S.theme[S.mode] || 'a';
 function eff(l) {
   if (l.id !== 'c1') return Object.assign({ stepsKey: l.id }, l);
@@ -35,10 +42,10 @@ const quizBest = id => bucket('quiz')[id];
 
 /* ---------- 導覽 ---------- */
 const TOOLS = [['value', '值不值得學'], ['parts', '器材盤點'], ['console', '序列埠控制台'], ['sound', '音速分析'], ['led', 'LED 能隙分析'],
-  ['portfolio', '學習歷程'], ['interview', '面談教戰'], ['advanced', '進階／Webduino'], ['recorder', '紀錄工具安裝'], ['cloud', '雲端同步（試算表）'], ['report', '試做報告']];
+  ['portfolio', '學習歷程'], ['interview', '面談教戰'], ['advanced', '進階／Webduino'], ['recorder', '紀錄工具安裝'], ['cloud', '雲端同步（試算表）'], ['report', '']];
 
 function nav(cur) {
-  const link = (id, t, extra = '') => `<a href="#${id}"${cur === id ? ' aria-current="page"' : ''}>${esc(t)}${extra}</a>`;
+  const link = (id, t, extra = '') => `<a href="#${id}"${cur === id ? ' aria-current="page"' : ''}>${icon(id)}<span>${esc(t)}${extra}</span></a>`;
   let h = link('home', '課程地圖') + link('board', '認識板子');
   let stage = '';
   LESSONS.forEach(l => {
@@ -46,7 +53,7 @@ function nav(cur) {
     const p = progress(l);
     h += link(l.id, eff(l).title, p === 100 ? ' <span class="ok">✓</span>' : p ? ` <span class="pct">${p}%</span>` : '');
   });
-  h += '<h4>工具與指南</h4>' + TOOLS.map(([i, t]) => link(i, t)).join('');
+  h += '<h4>工具與指南</h4>' + TOOLS.map(([i, t]) => link(i, i === 'report' ? reportName() : t)).join('');
   $('nav').innerHTML = h;
 }
 
@@ -128,37 +135,49 @@ function lessonPage(base) {
   const rec = S.url ? `<p><a class="btn" target="_blank" rel="noopener" href="${esc(S.url)}?l=${l.id}&m=${S.mode}">開啟紀錄工具（本課）</a></p>`
     : '<p class="src">尚未設定紀錄工具網址，請到「<a href="#recorder">紀錄工具安裝</a>」。</p>';
 
+  const head = (n, t) => `<h3 id="s${n}"><span class="num">${n}</span>${t}</h3>`;
+  const jumps = ['準備器材', '懂觀念', '接線', '動手做', '程式', '卡住了', '小測驗', '做紀錄'];
   $('view').innerHTML = `
-  <p class="src">${l.stage}・預估 ${l.hours} 小時</p><h2>${l.title}</h2>${l.theme ? chooser() : ''}<p class="lead">${l.goal}</p>
-  ${l.id === 'l0' ? '<p class="note">開始前先看 <a href="#board">認識板子</a>。</p>' : ''}
-  <h3>1. 器材</h3><ul class="chips">${l.parts.map(p => `<li${has(p) ? ' class="have"' : ''}>${partName(p)}</li>`).join('')}</ul>
-  ${l.libs ? `<p><b>需安裝的函式庫：</b></p><ul>${li(l.libs)}</ul>` : ''}
-  <h3>2. 先懂觀念</h3>${l.concepts.map(([t, d]) => `<div class="card"><b>${t}</b><p>${d}</p></div>`).join('')}
-  <h3>3. 接線</h3><p class="warn">接線和改線前先拔掉 USB。</p>${diagram(l.wiring)}
+  <div class="hero lesson-hero"><div class="big" aria-hidden="true">${ICON[l.id]}</div><div>
+    <p class="src">${l.stage}・大約 ${l.hours} 小時</p><h2>${l.title}</h2><p class="lead">${l.goal}</p></div></div>
+  <div class="jumps" aria-label="跳到本課段落">${jumps.map((t, n) => `<button type="button" data-jump="s${n + 1}">${n + 1} ${t}</button>`).join('')}</div>
+  ${l.theme ? chooser() : ''}
+  ${l.id === 'l0' ? '<p class="note">🧭 第一次玩板子嗎？先花幾分鐘<a href="#board">認識板子</a>。</p>' : ''}
+  ${head(1, '先把器材找齊')}<p class="src">有 ✓ 的是器材盤點裡你已經有的。</p><ul class="chips">${l.parts.map(p => `<li${has(p) ? ' class="have"' : ''}>${partName(p)}</li>`).join('')}</ul>
+  ${l.libs ? `<p><b>還要在 Arduino IDE 安裝這些函式庫：</b></p><ul>${li(l.libs)}</ul>` : ''}
+  ${head(2, '先搞懂這幾件事')}${l.concepts.map(([t, d]) => `<div class="card"><b>${t}</b><p>${d}</p></div>`).join('')}
+  ${head(3, '照著圖接線')}<p class="warn">🔌 接線或改線之前，先把 USB 拔掉。</p>${diagram(l.wiring)}
   <div class="tbl"><table><tr><th>元件</th><th>元件端子</th><th>Arduino</th><th>串聯電阻</th></tr>
   ${l.wiring.map(w => w.rows.map(r => `<tr><td>${w.c}</td><td>${r[1]}</td><td><b>${r[0]}</b></td><td>${r[2] || '—'}</td></tr>`).join('')).join('')}</table></div>
   ${l.wiringNote ? `<p class="note">${l.wiringNote}</p>` : ''}
-  <h3>4. 操作步驟（做完打勾）</h3>
+  ${head(4, '一步一步做，做完就打勾')}<p class="stepbar"><progress id="stepp" max="${l.steps.length}" value="0"></progress> <span id="stept" role="status"></span></p>
   <ol class="steps">${l.steps.map((s, k) => `<li><label><input type="checkbox" data-step="${k}"${checked[k] ? ' checked' : ''}><span>${s}</span></label></li>`).join('')}</ol>
-  <h3>5. 程式</h3>${l.sketches.map(codeBlock).join('')}
-  <div class="tbl"><table><tr><th>關鍵寫法</th><th>意思</th></tr>${l.explain.map(([c, d]) => `<tr><td><code>${esc(c)}</code></td><td>${d}</td></tr>`).join('')}</table></div>
+  ${head(5, '把程式傳進板子')}<p class="src">按「複製」，貼到 Arduino IDE，再按左上角的 → 上傳。</p>${l.sketches.map(codeBlock).join('')}
+  <div class="tbl"><table><tr><th>關鍵寫法</th><th>白話意思</th></tr>${l.explain.map(([c, d]) => `<tr><td><code>${esc(c)}</code></td><td>${d}</td></tr>`).join('')}</table></div>
   ${codeBackup(l)}
-  ${l.analysis ? `<p><a class="btn" href="#${l.analysis}">開啟數據分析工具</a></p>` : ''}
-  <h3>6. 卡住了？</h3>${l.trouble.map(([p, f]) => `<details><summary>${p}</summary><p>${f}</p></details>`).join('')}
-  <h3>7. 挑戰</h3><ul>${li(l.challenge)}</ul>
-  <h3>8. 小測驗</h3><form id="quiz"></form>
-  <h3>9. 歷程紀錄</h3><ul>${li(l.record)}</ul>${rec}
-  <label for="note">我的筆記：現象、原因、改法</label>
-  <textarea id="note" rows="5">${esc(bucket('notes')[l.id] || '')}</textarea>
-  ${teacher ? `<div class="teach"><h3>教師試教筆記</h3><ul>${li(l.teacher)}</ul>
+  ${l.analysis ? `<p><a class="btn primary" href="#${l.analysis}">📈 開啟數據分析工具</a></p>` : ''}
+  ${head(6, '卡住了？點開看看')}<p class="src">卡住很正常，解決它的過程就是很好的學習紀錄。</p>${l.trouble.map(([p, f]) => `<details><summary>${p}</summary><p>${f}</p></details>`).join('')}
+  <h3>💪 行有餘力，挑戰看看</h3><ul>${li(l.challenge)}</ul>
+  ${head(7, '小測驗：考考自己')}<form id="quiz"></form>
+  ${head(8, '把今天的成果記下來')}<ul>${li(l.record)}</ul>${rec}
+  <label for="note">我的筆記：看到什麼現象？為什麼？怎麼改好的？</label>
+  <textarea id="note" rows="5" placeholder="例：綠燈一直不亮，後來發現長短腳接反了。">${esc(bucket('notes')[l.id] || '')}</textarea>
+  ${teacher ? `<div class="teach"><h3>👩‍🏫 老師試做筆記</h3><ul>${li(l.teacher)}</ul>
     <label class="inline"><input type="checkbox" id="pass"${pass.ok ? ' checked' : ''}> 我已親自接線、上傳、功能正常（試做通過）</label>
     <label for="mins">實際花費（分鐘）</label><input id="mins" type="number" min="0" value="${esc(pass.mins || '')}">
     <label for="tnote">學生可能卡住的地方</label><textarea id="tnote" rows="3">${esc(pass.note || '')}</textarea></div>` : ''}
-  <p class="pager">${prev ? `<a class="btn" href="#${prev.id}">← ${prev.title}</a>` : '<span></span>'}${next ? `<a class="btn" href="#${next.id}">${next.title} →</a>` : ''}</p>`;
+  <p class="pager">${prev ? `<a class="btn" href="#${prev.id}">← ${prev.title}</a>` : '<span></span>'}${next ? `<a class="btn primary" href="#${next.id}">下一課：${next.title} →</a>` : ''}</p>`;
 
+  const stepInfo = () => {
+    const n = $('view').querySelectorAll('[data-step]:checked').length;
+    $('stepp').value = n;
+    $('stept').textContent = n === l.steps.length ? '🎉 全部完成！接著做小測驗。' : `完成 ${n} / ${l.steps.length} 步`;
+  };
+  stepInfo();
+  $('view').querySelectorAll('[data-jump]').forEach(b => b.onclick = () => $(b.dataset.jump).scrollIntoView({ behavior: 'smooth' }));
   $('view').querySelectorAll('[data-step]').forEach(c => c.onchange = () => {
     const a = bucket('steps')[l.stepsKey] || [];
-    a[+c.dataset.step] = c.checked; bucket('steps')[l.stepsKey] = a; save(); nav(l.id);
+    a[+c.dataset.step] = c.checked; bucket('steps')[l.stepsKey] = a; save(); nav(l.id); stepInfo();
   });
   $('note').oninput = e => { bucket('notes')[l.id] = e.target.value; save(); };
   if (teacher) {
@@ -207,19 +226,38 @@ function quiz(l) {
 
 /* ---------- 首頁、器材、報告 ---------- */
 function home() {
-  const all = LESSONS.reduce((s, l) => s + progress(l), 0) / LESSONS.length;
+  const teacher = S.mode === 'teacher';
+  const done = LESSONS.filter(l => progress(l) === 100).length;
   const hours = LESSONS.reduce((s, l) => s + l.hours, 0);
+  const next = LESSONS.find(l => progress(l) < 100) || LESSONS[LESSONS.length - 1];
+  const started = LESSONS.some(l => progress(l) > 0);
+  const card = l => {
+    const p = progress(l), q = quizBest(l.id);
+    const tag = p === 100 ? ['done', '✅ 完成了'] : p ? ['doing', '⏳ 做到 ' + p + '%'] : ['todo', '還沒開始'];
+    return `<a class="card link lesson" href="#${l.id}"><span class="big" aria-hidden="true">${ICON[l.id]}</span><b>${eff(l).title}</b><span class="goal">${eff(l).goal}</span>
+      <span class="meta"><span class="tag ${tag[0]}">${tag[1]}</span><small>約 ${eff(l).hours} 小時${q != null ? '・測驗 ' + q + ' 分' : ''}${teacher && (S.pass[l.id] || {}).ok ? '・試做通過' : ''}</small></span></a>`;
+  };
+  const stages = [...new Set(LESSONS.map(l => l.stage))];
   $('view').innerHTML = `
-  <h2>從第一顆 LED 到解決生活問題</h2>
-  <p class="lead">${LESSONS.length} 個單元，約 ${hours} 小時。每課：觀念 → 接線 → 步驟 → 程式 → 排錯 → 測驗 → 紀錄。</p>
-  <p><a class="btn" href="#board">第一步：認識板子</a> <a class="btn" href="#c1">期末專題 5 選 1</a></p>
-  <p class="warn"><b>學生若是高三：</b>116 學測是 2027/1/22–24，考完前請先不要開始。詳見「<a href="#value">值不值得學</a>」。</p>
-  <h3>使用方式</h3>
-  <ol><li>右上角身分選「教師試做」，你先完整走一遍，每課勾「試做通過」並寫下卡關點。</li>
-  <li>到「<a href="#parts">器材盤點</a>」對照實物。</li><li>到「<a href="#report">試做報告</a>」確認全部通過後，再讓學生用自己的電腦、身分選「學生」開始。</li></ol>
-  <p>目前身分：<b>${S.mode === 'teacher' ? '教師試做' : '學生'}</b>，整體進度 ${Math.round(all)}%</p><progress max="100" value="${all}"></progress>
-  <div class="grid">${LESSONS.map(l => `<a class="card link" href="#${l.id}"><small>${l.stage}・${l.hours}h</small><b>${l.title}</b><span>${l.goal}</span>
-    <small>步驟 ${progress(l)}%　測驗 ${quizBest(l.id) != null ? quizBest(l.id) + '/' + l.quiz.length : '—'}${S.mode === 'teacher' && (S.pass[l.id] || {}).ok ? '　試做通過' : ''}</small></a>`).join('')}</div>`;
+  <div class="hero">
+    <h2>${teacher ? '👋 老師好！先自己玩一遍，再帶學生' : '👋 嗨！一起動手做出自己的作品'}</h2>
+    <p class="lead">從讓一顆小燈閃爍開始，最後做出能解決生活問題的裝置。不用先會寫程式，照著步驟做就可以。</p>
+    <p class="actions"><a class="btn primary" href="#${next.id}">▶ ${started ? '接著做' : '從這裡開始'}：${eff(next).title}</a> <a class="btn" href="#board">🧭 先認識板子</a></p>
+    <p class="bar"><progress max="${LESSONS.length}" value="${done}"></progress> 完成 ${done} / ${LESSONS.length} 課・全部約 ${hours} 小時</p>
+  </div>
+  ${teacher ? `<div class="note"><b>老師試做三步驟</b>
+    <ol><li>到「<a href="#parts">器材盤點</a>」對照手邊的實物。</li><li>每一課親自做完，在最下面勾「試做通過」，寫下卡住的地方。</li>
+    <li>到「<a href="#report">試做報告</a>」確認都通過，再讓學生開始（右上角身分選「學生」）。</li></ol></div>
+  <p class="warn"><b>學生若是高三：</b>116 學測是 2027/1/22–24，考完前請先不要開始。詳見「<a href="#value">值不值得學</a>」。</p>` : ''}
+  <h3>每一課怎麼進行？</h3>
+  <div class="how"><div class="card"><span class="big" aria-hidden="true">👀</span><b>1. 看懂</b><p>用白話認識原理和零件。</p></div>
+    <div class="card"><span class="big" aria-hidden="true">🔌</span><b>2. 動手做</b><p>照圖接線，複製程式，上傳到板子。</p></div>
+    <div class="card"><span class="big" aria-hidden="true">📝</span><b>3. 記下來</b><p>做小測驗、拍照、寫下怎麼解決問題。</p></div></div>
+  <h3>課程地圖</h3>
+  ${stages.map((s, n) => `<section class="stage s${n}"><h4>${s}<small>${STAGE[s] || ''}</small></h4><div class="grid">${LESSONS.filter(l => l.stage === s).map(card).join('')}</div></section>`).join('')}
+  <p><a class="btn" href="#c1">🏆 看看期末專題（5 選 1）</a></p>
+  ${teacher ? '' : '<p class="src">你是老師、想先試做嗎？<button type="button" id="beteacher" class="textbtn">切換成老師身分</button></p>'}`;
+  if (!teacher) $('beteacher').onclick = () => { $('mode').value = 'teacher'; $('mode').onchange({ target: $('mode') }); };
 }
 
 function parts() {
@@ -240,8 +278,9 @@ function report() {
   const rows = LESSONS.map(l => ({ l, p: S.pass[l.id] || {} }));
   const n = rows.filter(r => r.p.ok).length;
   const text = `Arduino 課程教師試做報告（通過 ${n}/${LESSONS.length}）\n` + rows.map(({ l, p }) => `${p.ok ? '[通過]' : '[未完成]'} ${l.title}｜${p.mins ? p.mins + ' 分鐘' : '未記時間'}${l.id === 'c1' ? '｜主題：' + eff(l).theme.name : ''}${p.note ? '｜卡點：' + p.note.replace(/\n/g, ' ') : ''}`).join('\n');
-  $('view').innerHTML = `<h2>試做報告</h2><p class="lead">已通過 ${n} / ${LESSONS.length} 課。全部通過再交給學生。</p>
-  <textarea id="reporttext" rows="18" readonly>${esc(text)}</textarea><p><button type="button" data-copy="_report">複製</button></p>
+  $('view').innerHTML = `<h2>${reportName()}</h2>
+  ${S.mode === 'teacher' ? `<p class="lead">已通過 ${n} / ${LESSONS.length} 課。全部通過再交給學生。</p>
+  <textarea id="reporttext" rows="18" readonly>${esc(text)}</textarea><p><button type="button" data-copy="_report">複製</button></p>` : '<p class="lead">把目前的進度複製起來保存，需要時貼回來就能接著做。</p>'}
   <h3>備份與還原（搬到另一個網站或瀏覽器時用）</h3>
   <p><button type="button" id="bk">產生備份文字</button> <button type="button" id="rs">用下面的文字還原</button> <b id="bkmsg" role="status"></b></p>
   <textarea id="bktext" rows="5" aria-label="備份文字" placeholder="按「產生備份文字」後全選複製；還原時貼在這裡"></textarea>`;

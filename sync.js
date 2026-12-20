@@ -129,7 +129,7 @@ window.SYNC = (() => {
     const cfg = config();
     if (window.claude && window.claude.use) return startClaude(window.claude);
     if (cfg.url && cfg.code) return startSheet(cfg);
-    status('只存本機');
+    status('💾 存在這台電腦');
   }
 
   return { start, push, merge, config, connect, logout };
