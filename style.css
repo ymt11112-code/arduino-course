@@ -103,3 +103,5 @@ b.pin{display:inline-block;border:2px solid var(--brand);border-radius:6px;paddi
 .flow{margin:10px 0}.flow .stop{border:2px solid var(--brand);border-radius:12px;background:var(--card);padding:10px 14px}.flow .stop.strip{border-color:#e0a800;background:#fff3c4;color:#3a2e00}.flow .go{padding:6px 0 6px 28px;color:var(--mute)}
 .card.term{scroll-margin-top:76px;margin:10px 0}.card.term .head{display:inline-block;font-weight:700;font-size:15px;background:#10201f;color:#e4f1ee;border-radius:8px;padding:4px 10px}.card.term p{margin:8px 0 0}.card.term.flash{outline:3px solid #e0a800}
 .review{display:flex;flex-wrap:wrap;gap:8px}.review a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:4px 12px;text-decoration:none}.review small{color:var(--mute);white-space:nowrap}
+.card.quest details{margin:8px 0 0;box-shadow:none}.card.quest .src a,.card.quest p a{text-decoration:underline}
+.card pre code{background:none;padding:0;border-radius:0;font-size:inherit}

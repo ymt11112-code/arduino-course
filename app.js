@@ -138,7 +138,7 @@ function lessonPage(base) {
   ${codeBackup(l)}` : `${head(5, '這個專題不用寫程式')}<p class="note">UNO 只當 5V 電源，接上 USB 就可以量測。</p>`}
   ${l.analysis ? `<p><a class="btn primary" href="#${l.analysis}">📈 開啟數據分析工具</a></p>` : ''}
   ${head(6, '卡住了？點開看看')}<p class="src">卡住很正常，解決它的過程就是很好的學習紀錄。</p>${l.trouble.map(([p, f]) => `<details><summary>${p}</summary><p>${f}</p></details>`).join('')}
-  <h3>💪 行有餘力，挑戰看看</h3><ul>${li(l.challenge)}</ul>
+  <h3>💪 行有餘力，挑戰看看</h3>${HINTS.render(l.id, l.challenge, esc)}
   ${head(7, '小測驗：考考自己')}<form id="quiz"></form>
   ${l.ask ? `<h3>🎤 面試可能這樣追問</h3><ul>${li(l.ask)}</ul>` : ''}
   ${head(8, '把今天的成果記下來')}<ul>${li(l.record)}</ul>${rec}
