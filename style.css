@@ -45,7 +45,7 @@ svg.chart{width:100%;min-width:460px;background:var(--card);border:1px solid var
 .log{height:240px;border-radius:10px;white-space:pre-wrap}
 @media (max-width:820px){#menu{display:block}nav{display:none;position:fixed;top:56px;left:0;bottom:0;max-height:none;z-index:2;background:var(--bg);border-right:1px solid var(--line)}body.open nav{display:block}main{padding:14px 14px 70px}header h1{font-size:16px}}
 .card.theme{display:flex;flex-direction:column;margin:0}.card.theme.on{border:3px solid var(--brand);background:var(--soft)}.card.theme button{margin-top:auto}
-svg.board{width:100%;min-width:520px}.pcb{fill:var(--soft);stroke:var(--brand);stroke-width:3}.zone rect{fill:var(--card);stroke:var(--mute);stroke-width:1.5;cursor:pointer}.zone:hover rect,.zone.on rect{fill:var(--warn);stroke:var(--brand);stroke-width:3}.hole{fill:var(--ink);pointer-events:none}.pinname{fill:var(--ink);font-size:10px;pointer-events:none}.badge{cursor:pointer}.badge circle{fill:#0b7f7c}.badge text{fill:#fff;font-size:13px;font-weight:700}
+svg.board{width:100%;min-width:560px}.zone rect{fill:transparent;stroke:#ffd23f;stroke-width:2.5;cursor:pointer}.zone:hover rect,.zone.on rect{fill:rgba(255,210,63,.35);stroke-width:5}.pinname{fill:var(--ink);font-size:17px;font-weight:700;pointer-events:none}.lead-line{stroke:#fff;stroke-width:1.5;opacity:.8;pointer-events:none}.badge{cursor:pointer}.badge circle{fill:#0b6e69;stroke:#fff;stroke-width:2}.badge text{fill:#fff;font-size:18px;font-weight:700}
 #sync{font-size:12px;opacity:.85;white-space:nowrap}@media (max-width:480px){#sync{font-size:10px}}
 
 #mycode{width:100%;font-family:Consolas,monospace;font-size:14px}
