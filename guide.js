@@ -200,56 +200,50 @@ PAGES.interview = `
 <div id="qbank"></div>
 <p class="src">題庫是依系上指引與本課程內容推擬的練習題，不是歷屆考題。</p>`;
 
-/* 相近科系（116 學年度，2026/12/20 查自大學甄選入學委員會各校系分則） */
-(() => {
-// [代碼, 學校, 系組, 名額, 學測篩選倍率, 學測占比%, 第二階段（%）, 甄試日期]
-const R = [
-  ['013192', '陽明交大', '電子物理（電子物理組）★', 11, '國 4.5、數A 4.5、自 4.5', 50, '審查 45、團體面談 5', '5/19'],
-  ['013182', '陽明交大', '電子物理（光電與奈米科學組）', 15, '數A 3、自 3', 50, '審查 45、團體面談 5', '5/19'],
-  ['013042', '陽明交大', '光電工程（智慧系統組）', 10, '英 5、自 6、國英自 8', 20, '審查 35、口試 45', '5/20'],
-  ['013052', '陽明交大', '光電工程（半導體光電組）', 9, '英 5.5、數A 8、自 8', 20, '審查 35、口試 45', '5/20'],
-  ['001102', '臺灣大學', '物理', 27, '數A 3、自 6', 0, '審查 45、物理筆試 30、數學筆試 25', '5/14'],
-  ['011222', '清華大學', '物理（一般組）', 24, '數A 5、數A＋自 3', 45, '審查 35、筆試 20', '5/15'],
-  ['011232', '清華大學', '物理（天文物理組）', 5, '數A 10、數A＋自 5', 45, '審查 35、筆試 20', '5/15'],
-  ['011242', '清華大學', '物理（光電物理組）', 10, '數A 10、數A＋自 5', 45, '審查 35、筆試 20', '5/15'],
-  ['004062', '成功大學', '物理', 23, '英 6、數A 3、自 3', 30, '審查 40、面試 30', '5/15'],
-  ['004092', '成功大學', '光電（半導體組）', 9, '自 5.5、英＋數A＋自 8', 50, '審查 35、面試 15', '5/20'],
-  ['004102', '成功大學', '光電（前瞻智慧組）', 6, '數A 5.5、英＋數A＋自 8', 50, '審查 35、面試 15', '5/20'],
-  ['016072', '中央大學', '物理', 26, '數A 6、自 3', 30, '審查 30、面試 40', '5/19'],
-  ['016092', '中央大學', '光電', 16, '英 4、數A 3、自 5', 40, '審查 60（未列面試或筆試）', '—'],
-  ['027082', '中山大學', '物理', 12, '英 4、數A 4、自 4', 30, '審查 40、面談 30', '5/15'],
-  ['027092', '中山大學', '物理（量子科技組，全英）', 11, '英 4.5、數A 4.5、自 4.5', 30, '審查 40、英語面談 30', '5/15'],
-  ['027192', '中山大學', '光電', 14, '數A 3、自 4', 50, '審查 25、面試 25', '5/17'],
-  ['027202', '中山大學', '光電（全英組）', 14, '數A 3、自 4', 50, '審查 25、面試 25', '5/17'],
-  ['003152', '中興大學', '物理（一般物理組）', 15, '英 3、數A 6', 40, '審查 30、物理筆試 30', '5/14'],
-  ['003162', '中興大學', '物理（光電物理組）', 12, '英 4、數A 6', 40, '審查 30、物理筆試 30', '5/14'],
-  ['041072', '中正大學', '物理', 33, '英 10、數A 3、自 6', 30, '審查 30、面試 40', '5/14']
-];
-const url = c => 'https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_' + c + '.htm?v=1.0';
+/* 相近科系（116 學年度，2026/12/20 由大學甄選入學委員會校系分則原始頁面產生） */
 PAGES.schools = `
 <h2>相近科系參考（116 學年度申請入學）</h2>
-<p class="lead">範圍：臺大、清大、陽明交大、成大、中央、中山、中興、中正的物理、電子物理與光電相關系組。★ 是本課程的主要目標。</p>
-<p class="src">資料在 2026/12/20 讀自大學甄選入學委員會的校系分則，點系名可看原始頁面。正式報名前請再核對一次。</p>
+<p class="lead">範圍：臺大、清大、陽明交大、成大、中央、中山、中興、中正的物理、電子物理與光電相關系組，另附三所備用學校。★ 是本課程的主要目標。</p>
+<p class="src">下面兩張表由 116 學年度校系分則原始頁面自動整理（大學甄選入學委員會，2026/12/20 讀取；當時「簡章修正事項」沒有任何公告）。點系名可看原始頁面，報名前請再核對一次。</p>
+<p class="note"><b>表格怎麼看：</b>「檢定」是門檻，要先通過；「篩 3 倍」是第一階段依該科級分篩選；「採計 ×2」是算總成績時的加權。三種都可能單獨出現，只要格子裡有字，這一科就會用到。「—」表示沒有使用。表格可左右捲動。</p>
 <h3>依自己的強項看</h3>
 <div class="how"><div class="card"><span class="big" aria-hidden="true">✏️</span><b>喜歡推導、算題</b><p>有筆試的：臺大物理（學測占 0%，物理與數學筆試共 55%）、清大物理、中興物理。</p></div>
 <div class="card"><span class="big" aria-hidden="true">🔬</span><b>有扎實的專題成果</b><p>審查比重高的：中央光電 60%，臺大物理、交大電物各 45%。</p></div>
 <div class="card"><span class="big" aria-hidden="true">🗣️</span><b>善於說明自己的想法</b><p>口試或面試比重高的：交大光電 45%，中央物理、中正物理 40%。</p></div></div>
-<h3>比較表</h3>
-<div class="tbl"><table><tr><th>學校</th><th>系組</th><th>名額</th><th>第一階段篩選倍率</th><th>學測占比</th><th>第二階段（%）</th><th>甄試日</th></tr>
-${R.map(([c, s, d, n, m, p, q, day]) => `<tr><td>${s}</td><td><a href="${url(c)}" target="_blank" rel="noopener">${d}</a></td><td>${n}</td><td>${m}</td><td>${p}%</td><td>${q}</td><td>${day}</td></tr>`).join('')}</table></div>
+<h3>中字輩以上</h3>
+<div class="tbl"><table class="adm"><tr><th>學校／系組</th><th>名額</th><th>國文</th><th>英文</th><th>數學A</th><th>自然</th><th>合科篩選</th><th>學測占比</th><th>第二階段</th><th>甄試日</th></tr>
+<tr><td>陽明交通大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013192.htm?v=1.0" target="_blank" rel="noopener">電子物理學系電子物理組</a> ★</td><td>11</td><td>檢定前標<br><b>篩 4.5 倍</b><br>採計 ×1</td><td>—</td><td>檢定前標<br><b>篩 4.5 倍</b><br>採計 ×2</td><td>檢定前標<br><b>篩 4.5 倍</b><br>採計 ×2</td><td>—</td><td>50%</td><td>審查 45%<br>團體面談 5%</td><td>5/19</td></tr>
+<tr><td>陽明交通大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013182.htm?v=1.0" target="_blank" rel="noopener">電子物理學系光電與奈米科學組</a></td><td>15</td><td>檢定前標<br>採計 ×1</td><td>檢定前標<br>採計 ×2</td><td>檢定前標<br><b>篩 3 倍</b><br>採計 ×2</td><td>檢定前標<br><b>篩 3 倍</b><br>採計 ×2</td><td>—</td><td>50%</td><td>審查 45%<br>團體面談 5%</td><td>5/19</td></tr>
+<tr><td>陽明交通大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013042.htm?v=1.0" target="_blank" rel="noopener">光電工程學系甲組(智慧系統組)</a></td><td>10</td><td>—</td><td>檢定前標<br><b>篩 5 倍</b><br>採計 ×1</td><td>檢定前標</td><td>檢定前標<br><b>篩 6 倍</b><br>採計 ×2</td><td>國英自<br><b>篩 8 倍</b></td><td>20%</td><td>審查 35%<br>口試 45%</td><td>5/20</td></tr>
+<tr><td>陽明交通大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013052.htm?v=1.0" target="_blank" rel="noopener">光電工程學系乙組(半導體光電組)</a></td><td>9</td><td>—</td><td>檢定前標<br><b>篩 5.5 倍</b><br>採計 ×2</td><td>檢定前標<br><b>篩 8 倍</b><br>採計 ×1</td><td>檢定前標<br><b>篩 8 倍</b><br>採計 ×2</td><td>—</td><td>20%</td><td>審查 35%<br>口試 45%</td><td>5/20</td></tr>
+<tr><td>臺灣大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_001102.htm?v=1.0" target="_blank" rel="noopener">物理學系</a></td><td>27</td><td>檢定均標</td><td>檢定均標</td><td>檢定前標<br><b>篩 3 倍</b></td><td>檢定前標<br><b>篩 6 倍</b></td><td>—</td><td>0%</td><td>審查 45%<br>物理筆試 30%<br>數學筆試 25%</td><td>5/14</td></tr>
+<tr><td>清華大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_011222.htm?v=1.0" target="_blank" rel="noopener">物理學系物理組(甲組一般組)</a></td><td>24</td><td>檢定均標</td><td>檢定前標<br>採計 ×1</td><td>檢定前標<br><b>篩 5 倍</b><br>採計 ×2</td><td>檢定前標<br>採計 ×2</td><td>數A自<br><b>篩 3 倍</b></td><td>45%</td><td>審查 35%<br>筆試 20%</td><td>5/15</td></tr>
+<tr><td>清華大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_011232.htm?v=1.0" target="_blank" rel="noopener">物理學系物理組(乙組天文物理組)</a></td><td>5</td><td>檢定均標</td><td>檢定前標<br>採計 ×1</td><td>檢定前標<br><b>篩 10 倍</b><br>採計 ×2</td><td>採計 ×2</td><td>數A自<br><b>篩 5 倍</b></td><td>45%</td><td>審查 35%<br>筆試 20%</td><td>5/15</td></tr>
+<tr><td>清華大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_011242.htm?v=1.0" target="_blank" rel="noopener">物理學系光電物理組</a></td><td>10</td><td>檢定均標</td><td>檢定前標<br>採計 ×1</td><td>檢定前標<br><b>篩 10 倍</b><br>採計 ×2</td><td>採計 ×2</td><td>數A自<br><b>篩 5 倍</b></td><td>45%</td><td>審查 35%<br>筆試 20%</td><td>5/15</td></tr>
+<tr><td>成功大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_004062.htm?v=1.0" target="_blank" rel="noopener">物理學系</a></td><td>23</td><td>檢定均標</td><td>檢定均標<br><b>篩 6 倍</b><br>採計 ×1</td><td>檢定均標<br><b>篩 3 倍</b><br>採計 ×1.5</td><td>檢定均標<br><b>篩 3 倍</b><br>採計 ×1.5</td><td>—</td><td>30%</td><td>審查 40%<br>面試 30%</td><td>5/15</td></tr>
+<tr><td>成功大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_004092.htm?v=1.0" target="_blank" rel="noopener">光電科學與工程學系(半導體組)</a></td><td>9</td><td>—</td><td>檢定均標<br>採計 ×1</td><td>檢定前標<br>採計 ×1.5</td><td>檢定前標<br><b>篩 5.5 倍</b><br>採計 ×1.5</td><td>英數A自<br><b>篩 8 倍</b></td><td>50%</td><td>審查 35%<br>面試及認識本系 15%</td><td>5/20</td></tr>
+<tr><td>成功大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_004102.htm?v=1.0" target="_blank" rel="noopener">光電科學與工程學系(前瞻智慧組)</a></td><td>6</td><td>—</td><td>檢定均標<br>採計 ×1</td><td>檢定前標<br><b>篩 5.5 倍</b><br>採計 ×1.5</td><td>檢定均標<br>採計 ×1.5</td><td>英數A自<br><b>篩 8 倍</b></td><td>50%</td><td>審查 35%<br>面試及認識本系 15%</td><td>5/20</td></tr>
+<tr><td>中央大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_016072.htm?v=1.0" target="_blank" rel="noopener">物理學系</a></td><td>26</td><td>—</td><td>檢定均標<br>採計 ×1</td><td>檢定均標<br><b>篩 6 倍</b><br>採計 ×1.5</td><td>檢定均標<br><b>篩 3 倍</b><br>採計 ×1.5</td><td>—</td><td>30%</td><td>審查 30%<br>面試 40%</td><td>5/19</td></tr>
+<tr><td>中央大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_016092.htm?v=1.0" target="_blank" rel="noopener">光電科學與工程學系</a></td><td>16</td><td>檢定均標<br>採計 ×1</td><td>檢定均標<br><b>篩 4 倍</b><br>採計 ×1.5</td><td>檢定均標<br><b>篩 3 倍</b><br>採計 ×1.5</td><td>檢定均標<br><b>篩 5 倍</b><br>採計 ×1.5</td><td>—</td><td>40%</td><td>審查 60%<br>（未列面試或筆試）</td><td>—</td></tr>
+<tr><td>中山大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027082.htm?v=1.0" target="_blank" rel="noopener">物理學系</a></td><td>12</td><td>檢定均標<br>採計 ×1</td><td>檢定均標<br><b>篩 4 倍</b><br>採計 ×2</td><td>檢定均標<br><b>篩 4 倍</b><br>採計 ×1.5</td><td>檢定均標<br><b>篩 4 倍</b><br>採計 ×1.5</td><td>—</td><td>30%</td><td>審查 40%<br>面談 30%</td><td>5/15</td></tr>
+<tr><td>中山大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027092.htm?v=1.0" target="_blank" rel="noopener">物理學系量子科技組(全英)</a></td><td>11</td><td>—</td><td>檢定均標<br><b>篩 4.5 倍</b><br>採計 ×2</td><td>檢定均標<br><b>篩 4.5 倍</b><br>採計 ×1.5</td><td>檢定均標<br><b>篩 4.5 倍</b><br>採計 ×1.5</td><td>—</td><td>30%</td><td>審查 40%<br>面談 30%</td><td>5/15</td></tr>
+<tr><td>中山大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027192.htm?v=1.0" target="_blank" rel="noopener">光電工程學系</a></td><td>14</td><td>—</td><td>檢定均標<br>採計 ×1</td><td>檢定均標<br><b>篩 3 倍</b><br>採計 ×2</td><td>檢定均標<br><b>篩 4 倍</b><br>採計 ×2</td><td>—</td><td>50%</td><td>審查 25%<br>面試 25%</td><td>5/17</td></tr>
+<tr><td>中山大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027202.htm?v=1.0" target="_blank" rel="noopener">光電工程學系全英語組</a></td><td>14</td><td>—</td><td>檢定前標<br>採計 ×1.5</td><td>檢定均標<br><b>篩 3 倍</b><br>採計 ×2</td><td>檢定均標<br><b>篩 4 倍</b><br>採計 ×2</td><td>—</td><td>50%</td><td>審查 25%<br>面試 25%</td><td>5/17</td></tr>
+<tr><td>中興大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_003152.htm?v=1.0" target="_blank" rel="noopener">物理學系一般物理組</a></td><td>15</td><td>—</td><td>檢定均標<br><b>篩 3 倍</b><br>採計 ×1</td><td>檢定均標<br><b>篩 6 倍</b><br>採計 ×1</td><td>檢定均標<br>採計 ×1</td><td>—</td><td>40%</td><td>審查 30%<br>物理筆試 30%</td><td>5/14</td></tr>
+<tr><td>中興大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_003162.htm?v=1.0" target="_blank" rel="noopener">物理學系光電物理組</a></td><td>12</td><td>—</td><td>檢定均標<br><b>篩 4 倍</b><br>採計 ×1</td><td>檢定均標<br><b>篩 6 倍</b><br>採計 ×1.5</td><td>檢定均標<br>採計 ×1</td><td>—</td><td>40%</td><td>審查 30%<br>物理筆試 30%</td><td>5/14</td></tr>
+<tr><td>中正大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_041072.htm?v=1.0" target="_blank" rel="noopener">物理學系</a></td><td>33</td><td>—</td><td>檢定均標<br><b>篩 10 倍</b><br>採計 ×1</td><td>檢定均標<br><b>篩 3 倍</b><br>採計 ×1</td><td>檢定均標<br><b>篩 6 倍</b><br>採計 ×1</td><td>—</td><td>30%</td><td>審查 30%<br>面試 40%</td><td>5/14</td></tr></table></div>
 <h3>備用選擇：三所中字輩以外的學校</h3>
-<p>依據天下《Cheers》<a href="https://www2.nchu.edu.tw/news-detail/id/61149" target="_blank" rel="noopener">2026 企業最愛大學生調查</a>（企業人資主管票選）和是否有相關科系挑選。調查反映企業的印象，<b>不代表學風</b>，學風建議實際參訪、問在學學長姐。</p>
-<div class="tbl"><table><tr><th>學校（調查結果）</th><th>系組</th><th>名額</th><th>第一階段篩選倍率</th><th>學測占比</th><th>第二階段（%）</th><th>甄試日</th></tr>
-<tr><td rowspan="2">淡江大學<br><small>全國第 11、私校第 1</small></td><td><a href="${url('014342')}" target="_blank" rel="noopener">物理（量子材料組）</a></td><td>50</td><td>數A 6、自 3</td><td>30%</td><td>審查 30、面試 40</td><td>5/14–16</td></tr>
-<tr><td><a href="${url('014352')}" target="_blank" rel="noopener">物理（天文與基礎物理組）</a></td><td>10</td><td>數A 6、自 3</td><td>30%</td><td>審查 30、面試 40</td><td>5/14–15</td></tr>
-<tr><td>元智大學<br><small>全國第 17</small></td><td><a href="${url('040262')}" target="_blank" rel="noopener">電機（丙組：半導體、光電）</a></td><td>39</td><td>國英數A 3</td><td>50%</td><td>審查 50（未列面試或筆試）</td><td>—</td></tr>
-<tr><td rowspan="3">中原大學<br><small>進步 3 名，名次未查到</small></td><td><a href="${url('008022')}" target="_blank" rel="noopener">物理（物理組）</a></td><td>33</td><td>數A 3、自 6</td><td>40%</td><td>審查 40、面試 20</td><td>5/15–16</td></tr>
-<tr><td><a href="${url('008032')}" target="_blank" rel="noopener">物理（光電與材料科學組）</a></td><td>38</td><td>數A 3、自 6</td><td>40%</td><td>審查 40、面試 20</td><td>5/15–16</td></tr>
-<tr><td><a href="${url('008182')}" target="_blank" rel="noopener">電子工程</a></td><td>101</td><td>英 3</td><td>50%</td><td>審查 40、團體面談 10</td><td>5/15–16</td></tr></table></div>
+<p>淡江（全國第 11、私校第 1）、元智（全國第 17）、中原（名次進步 3 名，名次未查到）。依據天下《Cheers》<a href="https://www2.nchu.edu.tw/news-detail/id/61149" target="_blank" rel="noopener">2026 企業最愛大學生調查</a>（企業人資主管票選）和是否有相關科系挑選。調查反映企業的印象，<b>不代表學風</b>，學風建議實際參訪、問在學學長姐。</p>
+<div class="tbl"><table class="adm"><tr><th>學校／系組</th><th>名額</th><th>國文</th><th>英文</th><th>數學A</th><th>自然</th><th>合科篩選</th><th>學測占比</th><th>第二階段</th><th>甄試日</th></tr>
+<tr><td>淡江大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_014342.htm?v=1.0" target="_blank" rel="noopener">物理學系(量子材料組)</a></td><td>50</td><td>—</td><td>—</td><td>檢定後標<br><b>篩 6 倍</b><br>採計 ×1</td><td><b>篩 3 倍</b><br>採計 ×1</td><td>—</td><td>30%</td><td>審查 30%<br>面試 40%</td><td>5/14–16</td></tr>
+<tr><td>淡江大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_014352.htm?v=1.0" target="_blank" rel="noopener">物理學系(天文與基礎物理組)</a></td><td>10</td><td>—</td><td>採計 ×1</td><td>檢定後標<br><b>篩 6 倍</b><br>採計 ×1.5</td><td>檢定後標<br><b>篩 3 倍</b><br>採計 ×2</td><td>—</td><td>30%</td><td>審查 30%<br>面試 40%</td><td>5/14–15</td></tr>
+<tr><td>元智大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_040262.htm?v=1.0" target="_blank" rel="noopener">電機工程學系(丙組)</a></td><td>39</td><td>採計 ×1</td><td>採計 ×1</td><td>檢定後標<br>採計 ×1</td><td>—</td><td>國英數A<br><b>篩 3 倍</b></td><td>50%</td><td>審查 50%<br>（未列面試或筆試）</td><td>—</td></tr>
+<tr><td>中原大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_008022.htm?v=1.0" target="_blank" rel="noopener">物理學系物理組</a></td><td>33</td><td>—</td><td>—</td><td>檢定後標<br><b>篩 3 倍</b><br>採計 ×1</td><td>檢定後標<br><b>篩 6 倍</b><br>採計 ×1</td><td>—</td><td>40%</td><td>審查 40%<br>面試 20%</td><td>5/15–16</td></tr>
+<tr><td>中原大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_008032.htm?v=1.0" target="_blank" rel="noopener">物理學系光電與材料科學組</a></td><td>38</td><td>—</td><td>—</td><td>檢定後標<br><b>篩 3 倍</b><br>採計 ×1</td><td>檢定後標<br><b>篩 6 倍</b><br>採計 ×1</td><td>—</td><td>40%</td><td>審查 40%<br>面試 20%</td><td>5/15–16</td></tr>
+<tr><td>中原大學<br><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_008182.htm?v=1.0" target="_blank" rel="noopener">電子工程學系</a></td><td>101</td><td>—</td><td><b>篩 3 倍</b><br>採計 ×1.5</td><td>採計 ×1.5</td><td>檢定後標<br>採計 ×1</td><td>—</td><td>50%</td><td>審查 40%<br>面試 10%</td><td>5/15–16</td></tr></table></div>
 <p class="note"><b>另可留意臺北科技大學</b>（調查全國第 9）的光電工程系、電子工程系。高中生走「科技校院四年制申請入學」，是另一套管道，名額與規定請查<a href="https://www.jctv.ntut.edu.tw/caac/" target="_blank" rel="noopener">該招生委員會</a>簡章，本頁未能取得官方數字。</p>
 <h3>挑志願前要注意</h3>
 <ul><li>申請入學可選的校系數有上限（歷年為 6 個），以當年簡章為準。</li>
-<li>甄試日期相同的可能撞期：5/14（臺大、中興、中正）、5/15（清大、成大物理、中山物理）、5/19（交大電物、中央物理）、5/20（交大光電、成大光電）。</li>
+<li>甄試日期相同的可能撞期：5/14（臺大、中興、中正）、5/15（清大、成大物理、中山物理）、5/19（交大電物、中央物理）、5/20（交大光電、成大光電）。備用學校集中在 5/14～16。</li>
 <li>成大光電兩個組，第一階段只能擇一。</li>
-<li>表中沒有列檢定標準（頂標、前標、均標等），篩選前要先通過檢定，請點系名查看。</li></ul>`;
-})();
+<li>各系可能另有備註條件，請點系名看原始頁面。</li></ul>`;
