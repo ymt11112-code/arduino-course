@@ -203,7 +203,8 @@ PAGES.interview = `
 /* 相近科系（116 學年度，2026/12/20 由大學甄選入學委員會校系分則原始頁面產生） */
 PAGES.schools = `
 <h2>相近科系參考（116 學年度申請入學）</h2>
-<p class="src">由 116 學年度校系分則原始頁面自動整理（大學甄選入學委員會，2026/12/20 讀取；當時「簡章修正事項」沒有任何公告）。點系名看原始頁面，報名前請再核對一次。★ 是本課程的主要目標。</p>
+<p class="src">由 116 學年度校系分則原始頁面自動整理（大學甄選入學委員會，2026/12/20 讀取；當時「簡章修正事項」沒有任何公告）。每張卡都能打開官方分則原頁，以官方分則為準。★ 是本課程的主要目標。</p>
+<div class="card"><b>🔎 要查其他校系的參採科目？</b><p><a class="btn primary" href="https://claude.ai/artifact/HjBCygDdhVhnaqVpZMRyMZ" target="_blank" rel="noopener">開啟「116 申請入學學測參採查詢」↗</a></p><p class="src">自製的整理網站；正式資料請以各系的 116 校系分則為準。</p></div>
 <div class="note"><b>每張卡片由上往下看</b>
 <ol><li><b>檢定門檻：</b>每一科都要達到，才能進入篩選。</li><li><b>倍率篩選：</b>依學測級分篩出進第二階段的人。</li><li><b>超額篩選：</b>倍率篩選的最後同級分人數太多時，依序比這幾項。</li><li><b>總成績：</b>學測（各科加權）加第二階段，決定錄取。</li></ol></div>
 <p class="jumps"><button type="button" data-jump="sch0">陽明交大</button><button type="button" data-jump="sch1">臺灣大學</button><button type="button" data-jump="sch2">清華大學</button><button type="button" data-jump="sch3">成功大學</button><button type="button" data-jump="sch4">中央大學</button><button type="button" data-jump="sch5">中山大學</button><button type="button" data-jump="sch6">中興大學</button><button type="button" data-jump="sch7">中正大學</button><button type="button" data-jump="sch8">淡江大學（備用）</button><button type="button" data-jump="sch9">元智大學（備用）</button><button type="button" data-jump="sch10">中原大學（備用）</button></p>
@@ -213,109 +214,109 @@ PAGES.schools = `
 <div class="card"><span class="big" aria-hidden="true">🗣️</span><b>善於說明自己的想法</b><p>口試或面試比重高的：交大光電 45%，中央物理、中正物理 40%。</p></div></div>
 <h2 class="part">中字輩以上</h2>
 <h3 id="sch0">陽明交大</h3>
-<article class="adm goal"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013192.htm?v=1.0" target="_blank" rel="noopener">電子物理學系電子物理組</a> ★ 主要目標<small>名額 11・甄試 5/19</small></header>
+<article class="adm goal"><header>電子物理學系電子物理組 ★ 主要目標<small>名額 11・甄試 5/19</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013192.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>國文 前標</span><span>數A 前標</span><span>自然 前標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>國文 4.5 倍</b></span><span><b>數A 4.5 倍</b></span><span><b>自然 4.5 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>國文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 50%（國文×1、數A×2、自然×2）<br>審查資料 45%、團體面談 5%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013182.htm?v=1.0" target="_blank" rel="noopener">電子物理學系光電與奈米科學組</a><small>名額 15・甄試 5/19</small></header>
+<article class="adm"><header>電子物理學系光電與奈米科學組<small>名額 15・甄試 5/19</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013182.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>國文 前標</span><span>英文 前標</span><span>數A 前標</span><span>自然 前標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>數A 3 倍</b></span><span><b>自然 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>國文、英文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 50%（國文×1、英文×2、數A×2、自然×2）<br>審查資料 45%、團體面談 5%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013042.htm?v=1.0" target="_blank" rel="noopener">光電工程學系甲組(智慧系統組)</a><small>名額 10・甄試 5/20</small></header>
+<article class="adm"><header>光電工程學系甲組(智慧系統組)<small>名額 10・甄試 5/20</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013042.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 前標</span><span>數A 前標</span><span>自然 前標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>國＋英＋自 8 倍</b></span><span><b>自然 6 倍</b></span><span><b>英文 5 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>國文、英文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 20%（英文×1、自然×2）<br>審查資料 35%、口試 45%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013052.htm?v=1.0" target="_blank" rel="noopener">光電工程學系乙組(半導體光電組)</a><small>名額 9・甄試 5/20</small></header>
+<article class="adm"><header>光電工程學系乙組(半導體光電組)<small>名額 9・甄試 5/20</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_013052.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 前標</span><span>數A 前標</span><span>自然 前標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>數A 8 倍</b></span><span><b>自然 8 倍</b></span><span><b>英文 5.5 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>英文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 20%（英文×2、數A×1、自然×2）<br>審查資料 35%、口試 45%</dd></dl></article>
 <h3 id="sch1">臺灣大學</h3>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_001102.htm?v=1.0" target="_blank" rel="noopener">物理學系</a><small>名額 27・甄試 5/14</small></header>
+<article class="adm"><header>物理學系<small>名額 27・甄試 5/14</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_001102.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a><a class="gsd" href="https://claude.ai/artifact/HjBCygDdhVhnaqVpZMRyMZ#d-9" target="_blank" rel="noopener">🔎 在參採查詢網站看本系 ↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>國文 均標</span><span>英文 均標</span><span>數A 前標</span><span>自然 前標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>自然 6 倍</b></span><span><b>數A 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>國文、英文、數學A、自然的級分總和</li><li>自然級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 0%（不採計）<br>審查資料 45%（需達 60分）、物理筆試 30%（需達 30分）、數學筆試 25%（需達 30分）</dd></dl></article>
 <h3 id="sch2">清華大學</h3>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_011222.htm?v=1.0" target="_blank" rel="noopener">物理學系物理組(甲組一般組)</a><small>名額 24・甄試 5/15</small></header>
+<article class="adm"><header>物理學系物理組(甲組一般組)<small>名額 24・甄試 5/15</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_011222.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>國文 均標</span><span>英文 前標</span><span>數A 前標</span><span>自然 前標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>數A 5 倍</b></span><span><b>數A＋自 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>國文、英文、數學A、自然的級分總和</li><li>數學A級分</li><li>自然級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 45%（英文×1、數A×2、自然×2）<br>審查資料 35%、筆試 20%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_011232.htm?v=1.0" target="_blank" rel="noopener">物理學系物理組(乙組天文物理組)</a><small>名額 5・甄試 5/15</small></header>
+<article class="adm"><header>物理學系物理組(乙組天文物理組)<small>名額 5・甄試 5/15</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_011232.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>國文 均標</span><span>英文 前標</span><span>數A 前標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>數A 10 倍</b></span><span><b>數A＋自 5 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>國文、英文、數學A、自然的級分總和</li><li>數學A級分</li><li>自然級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 45%（英文×1、數A×2、自然×2）<br>審查資料 35%、筆試 20%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_011242.htm?v=1.0" target="_blank" rel="noopener">物理學系光電物理組</a><small>名額 10・甄試 5/15</small></header>
+<article class="adm"><header>物理學系光電物理組<small>名額 10・甄試 5/15</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_011242.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>國文 均標</span><span>英文 前標</span><span>數A 前標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>數A 10 倍</b></span><span><b>數A＋自 5 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>國文、英文、數學A、自然的級分總和</li><li>數學A級分</li><li>自然級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 45%（英文×1、數A×2、自然×2）<br>審查資料 35%、筆試 20%</dd></dl></article>
 <h3 id="sch3">成功大學</h3>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_004062.htm?v=1.0" target="_blank" rel="noopener">物理學系</a><small>名額 23・甄試 5/15</small></header>
+<article class="adm"><header>物理學系<small>名額 23・甄試 5/15</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_004062.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>國文 均標</span><span>英文 均標</span><span>數A 均標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>英文 6 倍</b></span><span><b>數A 3 倍</b></span><span><b>自然 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>國文、英文、數學A、自然的級分總和</li><li>數學A級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 30%（英文×1、數A×1.5、自然×1.5）<br>審查資料 40%、面試 30%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_004092.htm?v=1.0" target="_blank" rel="noopener">光電科學與工程學系(半導體組)</a><small>名額 9・甄試 5/20</small></header>
+<article class="adm"><header>光電科學與工程學系(半導體組)<small>名額 9・甄試 5/20</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_004092.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 均標</span><span>數A 前標</span><span>自然 前標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>英＋數A＋自 8 倍</b></span><span><b>自然 5.5 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>英文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 50%（英文×1、數A×1.5、自然×1.5）<br>審查資料 35%、面試及認識本系 15%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_004102.htm?v=1.0" target="_blank" rel="noopener">光電科學與工程學系(前瞻智慧組)</a><small>名額 6・甄試 5/20</small></header>
+<article class="adm"><header>光電科學與工程學系(前瞻智慧組)<small>名額 6・甄試 5/20</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_004102.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 均標</span><span>數A 前標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>英＋數A＋自 8 倍</b></span><span><b>數A 5.5 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>英文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 50%（英文×1、數A×1.5、自然×1.5）<br>審查資料 35%、面試及認識本系 15%</dd></dl></article>
 <h3 id="sch4">中央大學</h3>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_016072.htm?v=1.0" target="_blank" rel="noopener">物理學系</a><small>名額 26・甄試 5/19</small></header>
+<article class="adm"><header>物理學系<small>名額 26・甄試 5/19</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_016072.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 均標</span><span>數A 均標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>數A 6 倍</b></span><span><b>自然 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>英文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 30%（英文×1、數A×1.5、自然×1.5）<br>審查資料 30%、面試 40%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_016092.htm?v=1.0" target="_blank" rel="noopener">光電科學與工程學系</a><small>名額 16・無甄試日期</small></header>
+<article class="adm"><header>光電科學與工程學系<small>名額 16・無甄試日期</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_016092.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>國文 均標</span><span>英文 均標</span><span>數A 均標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>自然 5 倍</b></span><span><b>英文 4 倍</b></span><span><b>數A 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>國文、英文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 40%（國文×1、英文×1.5、數A×1.5、自然×1.5）<br>審查資料 60%（未列面試或筆試）</dd></dl></article>
 <h3 id="sch5">中山大學</h3>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027082.htm?v=1.0" target="_blank" rel="noopener">物理學系</a><small>名額 12・甄試 5/15</small></header>
+<article class="adm"><header>物理學系<small>名額 12・甄試 5/15</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027082.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>國文 均標</span><span>英文 均標</span><span>數A 均標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>英文 4 倍</b></span><span><b>數A 4 倍</b></span><span><b>自然 4 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>國文、英文、數學A、自然的級分總和</li><li>數學A級分</li><li>英文級分</li><li>自然級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 30%（國文×1、英文×2、數A×1.5、自然×1.5）<br>審查資料 40%、面談 30%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027092.htm?v=1.0" target="_blank" rel="noopener">物理學系量子科技組(全英)</a><small>名額 11・甄試 5/15</small></header>
+<article class="adm"><header>物理學系量子科技組(全英)<small>名額 11・甄試 5/15</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027092.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 均標</span><span>數A 均標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>英文 4.5 倍</b></span><span><b>數A 4.5 倍</b></span><span><b>自然 4.5 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>英文、數學A、自然的級分總和</li><li>英文級分</li><li>數學A級分</li><li>自然級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 30%（英文×2、數A×1.5、自然×1.5）<br>審查資料 40%、面談 30%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027192.htm?v=1.0" target="_blank" rel="noopener">光電工程學系</a><small>名額 14・甄試 5/17</small></header>
+<article class="adm"><header>光電工程學系<small>名額 14・甄試 5/17</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027192.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 均標</span><span>數A 均標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>自然 4 倍</b></span><span><b>數A 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>英文、數學A、自然的級分總和</li><li>數學A級分</li><li>自然級分</li><li>英文級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 50%（英文×1、數A×2、自然×2）<br>審查資料 25%、面試 25%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027202.htm?v=1.0" target="_blank" rel="noopener">光電工程學系全英語組</a><small>名額 14・甄試 5/17</small></header>
+<article class="adm"><header>光電工程學系全英語組<small>名額 14・甄試 5/17</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_027202.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 前標</span><span>數A 均標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>自然 4 倍</b></span><span><b>數A 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>英文、數學A、自然的級分總和</li><li>數學A級分</li><li>自然級分</li><li>英文級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 50%（英文×1.5、數A×2、自然×2）<br>審查資料 25%、面試 25%</dd></dl></article>
 <h3 id="sch6">中興大學</h3>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_003152.htm?v=1.0" target="_blank" rel="noopener">物理學系一般物理組</a><small>名額 15・甄試 5/14</small></header>
+<article class="adm"><header>物理學系一般物理組<small>名額 15・甄試 5/14</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_003152.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 均標</span><span>數A 均標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>數A 6 倍</b></span><span><b>英文 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>英文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 40%（英文×1、數A×1、自然×1）<br>審查資料 30%、物理筆試 30%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_003162.htm?v=1.0" target="_blank" rel="noopener">物理學系光電物理組</a><small>名額 12・甄試 5/14</small></header>
+<article class="adm"><header>物理學系光電物理組<small>名額 12・甄試 5/14</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_003162.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 均標</span><span>數A 均標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>數A 6 倍</b></span><span><b>英文 4 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>英文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 40%（英文×1、數A×1.5、自然×1）<br>審查資料 30%、物理筆試 30%</dd></dl></article>
 <h3 id="sch7">中正大學</h3>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_041072.htm?v=1.0" target="_blank" rel="noopener">物理學系</a><small>名額 33・甄試 5/14</small></header>
+<article class="adm"><header>物理學系<small>名額 33・甄試 5/14</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_041072.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>英文 均標</span><span>數A 均標</span><span>自然 均標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>英文 10 倍</b></span><span><b>自然 6 倍</b></span><span><b>數A 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>英文、數學A、自然的級分總和</dd>
@@ -323,34 +324,34 @@ PAGES.schools = `
 <h2 class="part">備用選擇：三所中字輩以外的學校</h2>
 <p>依據天下《Cheers》<a href="https://www2.nchu.edu.tw/news-detail/id/61149" target="_blank" rel="noopener">2026 企業最愛大學生調查</a>（企業人資主管票選）和是否有相關科系挑選。調查反映企業的印象，<b>不代表學風</b>，學風建議實際參訪、問在學學長姐。</p>
 <h3 id="sch8">淡江大學<small>企業最愛調查全國第 11、私校第 1</small></h3>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_014342.htm?v=1.0" target="_blank" rel="noopener">物理學系(量子材料組)</a><small>名額 50・甄試 5/14–16</small></header>
+<article class="adm"><header>物理學系(量子材料組)<small>名額 50・甄試 5/14–16</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_014342.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>數A 後標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>數A 6 倍</b></span><span><b>自然 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 30%（數A×1、自然×1）<br>審查資料 30%、面試 40%</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_014352.htm?v=1.0" target="_blank" rel="noopener">物理學系(天文與基礎物理組)</a><small>名額 10・甄試 5/14–15</small></header>
+<article class="adm"><header>物理學系(天文與基礎物理組)<small>名額 10・甄試 5/14–15</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_014352.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>數A 後標</span><span>自然 後標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>數A 6 倍</b></span><span><b>自然 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>英文、數學A、自然的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 30%（英文×1、數A×1.5、自然×2）<br>審查資料 30%、面試 40%</dd></dl></article>
 <h3 id="sch9">元智大學<small>全國第 17</small></h3>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_040262.htm?v=1.0" target="_blank" rel="noopener">電機工程學系(丙組)</a><small>名額 39・無甄試日期</small></header>
+<article class="adm"><header>電機工程學系(丙組)<small>名額 39・無甄試日期</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_040262.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>數A 後標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>國＋英＋數A 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd>國文、英文、數學A的級分總和</dd>
 <dt>④ 總成績</dt><dd>學測 50%（國文×1、英文×1、數A×1）<br>審查資料 50%（未列面試或筆試）</dd></dl></article>
 <h3 id="sch10">中原大學<small>名次進步 3 名，名次未查到</small></h3>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_008022.htm?v=1.0" target="_blank" rel="noopener">物理學系物理組</a><small>名額 33・甄試 5/15–16</small></header>
+<article class="adm"><header>物理學系物理組<small>名額 33・甄試 5/15–16</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_008022.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>數A 後標</span><span>自然 後標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>自然 6 倍</b></span><span><b>數A 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>數學A、自然的級分總和</li><li>自然級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 40%（數A×1、自然×1）<br>審查資料 40%（需達 60分）、面試 20%（需達 60分）</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_008032.htm?v=1.0" target="_blank" rel="noopener">物理學系光電與材料科學組</a><small>名額 38・甄試 5/15–16</small></header>
+<article class="adm"><header>物理學系光電與材料科學組<small>名額 38・甄試 5/15–16</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_008032.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>數A 後標</span><span>自然 後標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>自然 6 倍</b></span><span><b>數A 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>數學A、自然的級分總和</li><li>自然級分</li></ol></dd>
 <dt>④ 總成績</dt><dd>學測 40%（數A×1、自然×1）<br>審查資料 40%（需達 60分）、面試 20%（需達 60分）</dd></dl></article>
-<article class="adm"><header><a href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_008182.htm?v=1.0" target="_blank" rel="noopener">電子工程學系</a><small>名額 101・甄試 5/15–16</small></header>
+<article class="adm"><header>電子工程學系<small>名額 101・甄試 5/15–16</small><a class="gsd" href="https://www.cac.edu.tw/apply116/system/ColQry_116ApplyxForStudent_F75reOza/html/116_008182.htm?v=1.0" target="_blank" rel="noopener">📄 看 116 校系分則（官方）↗</a></header>
 <dl><dt>① 檢定門檻</dt><dd class="chips2"><span>自然 後標</span></dd>
 <dt>② 倍率篩選</dt><dd class="chips2"><span><b>英文 3 倍</b></span></dd>
 <dt>③ 超額篩選</dt><dd><ol><li>英文、數學A、自然的級分總和</li><li>數學A級分</li></ol></dd>
