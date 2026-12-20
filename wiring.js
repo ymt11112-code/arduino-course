@@ -44,38 +44,39 @@ function sentence(w) {
   return [`${from}，另一頭插${hub}。再從那裡分別接到：`, `<ul>${w.ends.map(e => `<li>${end(e)}</li>`).join('')}</ul>`];
 }
 
-/* 第0課：麵包板實體圖 */
+/* 第0課：麵包板實體圖。方向和實物一樣：數字 1 在左，a 在最下面，e 靠中間凹槽 */
 function blink() {
-  const X = c => 70 + (c - 1) * 34, Y = { a: 190, b: 218, c: 246, d: 274, e: 302 };
-  let s = '<rect x="120" y="14" width="420" height="62" rx="10" fill="#14618f"/><text x="330" y="30" text-anchor="middle" fill="#fff" font-size="13">Arduino 板子上排插孔</text>';
-  const pins = [['GND', 190], ['13', 236], ['12', 282], ['~11', 328], ['~10', 374], ['~9', 420], ['8', 466]];
-  pins.forEach(([p, x]) => { s += `<rect x="${x - 11}" y="56" width="22" height="18" fill="#111"/><text x="${x}" y="50" text-anchor="middle" fill="#fff" font-weight="700" font-size="${p === '8' || p === 'GND' ? 18 : 13}">${p}</text>`; });
-  s += '<rect x="40" y="150" width="540" height="182" rx="12" fill="#f3f1ea" stroke="#b9b4a6" stroke-width="2"/>';
-  [7, 9, 14].forEach(c => { s += `<rect x="${X(c) - 13}" y="176" width="26" height="140" rx="8" fill="#ffe08a"/>`; });
-  for (let c = 1; c <= 15; c++) {
-    s += `<text x="${X(c)}" y="170" text-anchor="middle" font-size="12" fill="#555">${c}</text>`;
-    Object.values(Y).forEach(y => { s += `<rect x="${X(c) - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="#4a4a4a"/>`; });
-  }
-  Object.entries(Y).forEach(([k, y]) => { s += `<text x="52" y="${y + 4}" text-anchor="middle" font-size="13" fill="#555">${k}</text>`; });
+  const X = c => 70 + (c - 1) * 34, Y = { g: 40, f: 68, e: 150, d: 178, c: 206, b: 234, a: 262 };
+  const hole = (x, y) => `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="#4a4a4a"/>`;
+  let s = '<rect x="40" y="14" width="540" height="350" rx="12" fill="#f3f1ea" stroke="#b9b4a6" stroke-width="2"/><rect x="42" y="88" width="536" height="42" fill="#e2ded2"/>';
+  [7, 9, 14].forEach(c => { s += `<rect x="${X(c) - 13}" y="136" width="26" height="140" rx="8" fill="#ffe08a"/>`; });
+  for (let c = 1; c <= 15; c++) Object.values(Y).concat(318, 340).forEach(y => { s += hole(X(c), y); });
+  Object.entries(Y).forEach(([k, y]) => { [52, 568].forEach(x => { s += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="13" fill="#555">${k}</text>`; }); });
+  s += '<line x1="62" y1="304" x2="556" y2="304" stroke="#e53935" stroke-width="3"/><line x1="62" y1="354" x2="556" y2="354" stroke="#1e88e5" stroke-width="3"/><text x="52" y="323" text-anchor="middle" font-size="16" fill="#e53935">＋</text><text x="52" y="345" text-anchor="middle" font-size="16" fill="#1e88e5">－</text>';
+  // Arduino 放在麵包板下方，插孔朝上
+  s += '<rect x="120" y="404" width="420" height="76" rx="10" fill="#14618f"/><text x="330" y="472" text-anchor="middle" fill="#fff" font-size="13">Arduino 板子上排插孔</text>';
+  [['GND', 190], ['13', 236], ['12', 282], ['~11', 328], ['~10', 374], ['~9', 420], ['8', 466]].forEach(([p, x]) => { s += `<rect x="${x - 11}" y="410" width="22" height="18" fill="#111"/><text x="${x}" y="450" text-anchor="middle" fill="#fff" font-weight="700" font-size="${p === '8' || p === 'GND' ? 18 : 13}">${p}</text>`; });
   const wire = (d, c) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
-  s += wire(`M190 65 C190 130 ${X(7)} 120 ${X(7)} ${Y.a}`, '#263238') + wire(`M466 65 C466 130 ${X(14)} 120 ${X(14)} ${Y.a}`, '#2e7d32');
+  s += wire(`M190 418 C190 350 ${X(7)} 350 ${X(7)} ${Y.a}`, '#263238') + wire(`M466 418 C466 350 ${X(14)} 350 ${X(14)} ${Y.a}`, '#2e7d32');
+  for (let c = 1; c <= 15; c++) s += `<text x="${X(c)}" y="289" text-anchor="middle" font-size="12" fill="#555" paint-order="stroke" stroke="#f3f1ea" stroke-width="4">${c}</text>`;
   // 220Ω 電阻（藍色五環）
   s += `<line x1="${X(9)}" y1="${Y.c}" x2="${X(14)}" y2="${Y.c}" stroke="#9a9a9a" stroke-width="4"/><rect x="${X(10) - 6}" y="${Y.c - 12}" width="114" height="24" rx="10" fill="#7fc4e8" stroke="#3b7fa6"/>`;
   ['#d32f2f', '#d32f2f', '#111', '#111', '#6d4c41'].forEach((c, i) => { s += `<rect x="${X(10) + 6 + i * 17 + (i === 4 ? 14 : 0)}" y="${Y.c - 12}" width="7" height="24" fill="${c}"/>`; });
-  // LED：長腳在第 9 排、短腳在第 7 排
-  s += `<path d="M${X(9)} ${Y.e} V350 L322 378" fill="none" stroke="#9a9a9a" stroke-width="4"/><path d="M${X(7)} ${Y.e} L294 378" fill="none" stroke="#9a9a9a" stroke-width="4"/>`;
-  s += '<path d="M283 414 v-20 a25 25 0 0 1 50 0 v20 z" transform="translate(0 0)" fill="#e53935"/><rect x="279" y="412" width="58" height="9" rx="3" fill="#c62828"/>';
-  s += `<text x="${X(9) + 14}" y="352" font-size="15" font-weight="700">長腳＋</text><text x="${X(7) - 14}" y="352" text-anchor="end" font-size="15" font-weight="700">短腳－</text>`;
+  // LED：跨在凹槽上方，長腳在第 9 排、短腳在第 7 排
+  s += `<path d="M296 98 L${X(7)} ${Y.e}" fill="none" stroke="#9a9a9a" stroke-width="4"/><path d="M320 98 L${X(9)} 122 V${Y.e}" fill="none" stroke="#9a9a9a" stroke-width="4"/>`;
+  s += '<path d="M283 92 v-30 a25 25 0 0 1 50 0 v30 z" fill="#e53935"/><rect x="279" y="90" width="58" height="9" rx="3" fill="#c62828"/>';
+  s += `<text x="${X(9) + 14}" y="118" font-size="15" font-weight="700">長腳＋</text><text x="${X(7) - 8}" y="118" text-anchor="end" font-size="15" font-weight="700">短腳－</text>`;
   const tag = (n, x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="#0b6e69" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">${n}</text>`;
-  s += tag(1, 360, 402) + tag(2, X(11) + 17, Y.c - 30) + tag(3, 505, 118) + tag(4, 212, 118);
-  return `<div class="scroll"><svg class="bread" viewBox="0 0 620 430" role="img" fill="#14302f" aria-label="第0課麵包板接法，步驟同下方文字">${s}</svg></div>
+  s += tag(1, 356, 52) + tag(2, X(11) + 17, Y.c - 28) + tag(3, 514, 385) + tag(4, 196, 372);
+  return `<div class="scroll"><svg class="bread" viewBox="0 0 620 492" role="img" fill="#14302f" aria-label="第0課麵包板接法，步驟同下方文字">${s}</svg></div>
+  <p class="src">擺法：麵包板的數字 1 在左邊、字母 a 在最下面；Arduino 放在麵包板下方。</p>
   <ol class="howto">
     <li><b>紅色 LED：</b>長腳插 <b>e9</b>，短腳插 <b>e7</b>。</li>
     <li><b>220Ω 電阻：</b>一腳插 <b>c9</b>，另一腳插 <b>c14</b>。電阻沒有方向。藍色五環是「紅紅黑黑棕」。</li>
     <li><b>綠線：</b>板子的 <b>8</b> → 麵包板 <b>a14</b>。</li>
     <li><b>黑線：</b>板子的 <b>GND</b> → 麵包板 <b>a7</b>。</li>
   </ol>
-  <div class="note"><b>麵包板只要記一件事：</b>同一個編號的直排（a～e）裡面是相通的（圖中黃色），不同編號不通。所以電流是：8 → 第14排 → 電阻 → 第9排 → LED → 第7排 → GND。編號不必和圖一樣，「哪些東西在同一排」一樣就好。線的顏色也可以隨意。</div>`;
+  <div class="note"><b>麵包板只要記一件事：</b>同一個編號的直排（a～e）裡面是相通的（圖中黃色），不同編號不通；中間凹槽另一邊的 f～j 是另一組，紅藍長條這一課用不到。所以電流是：8 → 第14排 → 電阻 → 第9排 → LED → 第7排 → GND。編號不必和圖一樣，「哪些東西在同一排」一樣就好。線的顏色也可以隨意。</div>`;
 }
 
 return {

@@ -13,7 +13,6 @@ window.LESSONS = [
     ['setup 與 loop', '<code>setup()</code> 開機只跑一次，用來設定腳位；<code>loop()</code> 不斷重複，是裝置的主要行為。']
   ],
   wiring: [{ c: '紅色 LED', rows: [['D8', '長腳（＋）', '220Ω'], ['GND', '短腳（－）']] }],
-  wiringNote: '照片中你已接了一顆紅燈：白線另一端看起來沒有接回板子，要接到 GND；綠線看起來不是插在 D8，請改插 D8。',
   steps: [
     '安裝 Arduino IDE（官網 arduino.cc/en/software）。上傳程式的電腦都要裝；已裝過就直接開啟。',
     '用 USB 線接上 UNO。到「工具 → 開發板」選 Arduino Uno，「工具 → 連接埠」選新出現的 COM。',
