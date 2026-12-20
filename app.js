@@ -15,7 +15,7 @@ const partName = id => (PARTS.find(p => p[0] === id) || [id, id])[1];
 const has = id => S.parts[id] !== undefined ? S.parts[id] : (PARTS.find(p => p[0] === id) || [])[2] === 'yes';
 
 const ICON = { home: '🏠', board: '🧭', l0: '💡', l1: '🚦', l2: '⏱️', l3: '🌈', l4: '📡', l5: '🌡️', l6: '🗑️', l7: '📺', l8: '🔑', l9: '🔊', e1: '🦇', e2: '🔬', c1: '🏆',
-  value: '🤔', parts: '🧰', console: '🖥️', sound: '📈', led: '🌟', boltz: '📐', portfolio: '📒', interview: '🎤', advanced: '🚀', recorder: '📷', cloud: '☁️', report: '💾' };
+  value: '🤔', schools: '🏫', parts: '🧰', console: '🖥️', sound: '📈', led: '🌟', boltz: '📐', portfolio: '📒', interview: '🎤', advanced: '🚀', recorder: '📷', cloud: '☁️', report: '💾' };
 const STAGE = { 入門: '先讓燈亮起來，認識程式怎麼指揮板子', 感測: '讓作品看得到距離、感覺得到溫度', 控制: '讓作品動起來、聽遙控器指揮',
   整合: '把好幾個零件組成一個完整的作品', 物理實驗: '用自己做的裝置量出物理數值', 總整專題: '解決一個生活中的問題' };
 const icon = id => `<span class="ic" aria-hidden="true">${ICON[id] || '•'}</span>`;
@@ -42,7 +42,7 @@ function progress(l0) {
 const quizBest = id => bucket('quiz')[id];
 
 /* ---------- 導覽 ---------- */
-const TOOLS = [['value', '值不值得學'], ['parts', '器材盤點'], ['console', '序列埠控制台'], ['sound', '音速分析'], ['led', 'LED 能隙分析'], ['boltz', '波茲曼常數分析'],
+const TOOLS = [['value', '值不值得學'], ['schools', '相近科系參考'], ['parts', '器材盤點'], ['console', '序列埠控制台'], ['sound', '音速分析'], ['led', 'LED 能隙分析'], ['boltz', '波茲曼常數分析'],
   ['portfolio', '學習歷程'], ['interview', '面談教戰'], ['advanced', '進階／Webduino'], ['recorder', '紀錄工具安裝'], ['cloud', '雲端同步（試算表）'], ['report', '']];
 
 function nav(cur) {
