@@ -375,7 +375,10 @@ function render() {
   else if (h === 'sound') TOOLSET.sound($('view'), bucket('data'), save);
   else if (h === 'led') TOOLSET.led($('view'), bucket('data'), save);
   else if (h === 'boltz') TOOLSET.boltz($('view'), bucket('data'), save);
-  else if (PAGES[h]) $('view').innerHTML = PAGES[h].replace(/\{\{(\w+)\}\}/g, (_, k) => codeBlock(k));
+  else if (PAGES[h]) {
+    $('view').innerHTML = PAGES[h].replace(/\{\{(\w+)\}\}/g, (_, k) => codeBlock(k));
+    $('view').querySelectorAll('[data-jump]').forEach(b => b.onclick = () => $(b.dataset.jump).scrollIntoView({ behavior: 'smooth' }));
+  }
   else home();
   if (h === 'recorder') {
     $('recurl').value = S.url;
