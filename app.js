@@ -15,7 +15,7 @@ const partName = id => (PARTS.find(p => p[0] === id) || [id, id])[1];
 const has = id => S.parts[id] !== undefined ? S.parts[id] : (PARTS.find(p => p[0] === id) || [])[2] === 'yes';
 
 const ICON = { home: '🏠', board: '🧭', l0: '💡', l1: '🚦', l2: '⏱️', l3: '🌈', l4: '📡', l5: '🌡️', l6: '🗑️', l7: '📺', l8: '🔑', l9: '🔊', e1: '🦇', e2: '🔬', c1: '🏆',
-  value: '🤔', parts: '🧰', console: '🖥️', sound: '📈', led: '🌟', portfolio: '📒', interview: '🎤', advanced: '🚀', recorder: '📷', cloud: '☁️', report: '💾' };
+  value: '🤔', parts: '🧰', console: '🖥️', sound: '📈', led: '🌟', boltz: '📐', portfolio: '📒', interview: '🎤', advanced: '🚀', recorder: '📷', cloud: '☁️', report: '💾' };
 const STAGE = { 入門: '先讓燈亮起來，認識程式怎麼指揮板子', 感測: '讓作品看得到距離、感覺得到溫度', 控制: '讓作品動起來、聽遙控器指揮',
   整合: '把好幾個零件組成一個完整的作品', 物理實驗: '用自己做的裝置量出物理數值', 總整專題: '解決一個生活中的問題' };
 const icon = id => `<span class="ic" aria-hidden="true">${ICON[id] || '•'}</span>`;
@@ -31,6 +31,7 @@ function eff(l) {
     explain: [['const ... = ...', '程式開頭的常數就是可調參數，用自己的量測值決定並記錄理由。'], ['LABELS: / DATA:', '固定格式讓序列埠控制台能標名稱、畫曲線。']],
     trouble: [['LCD 沒字', '調背面旋鈕，或把位址 0x27 改 0x3F。'], ['行為和預期不同', '先在序列埠看原始讀值，再檢查門檻是否合理。']],
     challenge: ['把資料貼進試算表做統計圖。', '做第二代並比較前後數據。'], quiz: l.quiz.filter((_, i) => i !== 1) });
+  ['concepts', 'explain', 'trouble', 'challenge', 'quiz', 'wiringNote', 'analysis', 'derive', 'ask'].forEach(k => { if (t.key !== 'a' && t[k]) o[k] = t[k]; });
   return o;
 }
 function progress(l0) {
@@ -41,7 +42,7 @@ function progress(l0) {
 const quizBest = id => bucket('quiz')[id];
 
 /* ---------- 導覽 ---------- */
-const TOOLS = [['value', '值不值得學'], ['parts', '器材盤點'], ['console', '序列埠控制台'], ['sound', '音速分析'], ['led', 'LED 能隙分析'],
+const TOOLS = [['value', '值不值得學'], ['parts', '器材盤點'], ['console', '序列埠控制台'], ['sound', '音速分析'], ['led', 'LED 能隙分析'], ['boltz', '波茲曼常數分析'],
   ['portfolio', '學習歷程'], ['interview', '面談教戰'], ['advanced', '進階／Webduino'], ['recorder', '紀錄工具安裝'], ['cloud', '雲端同步（試算表）'], ['report', '']];
 
 function nav(cur) {
@@ -146,19 +147,21 @@ function lessonPage(base) {
   ${head(1, '先把器材找齊')}<p class="src">有 ✓ 的是器材盤點裡你已經有的。</p><ul class="chips">${l.parts.map(p => `<li${has(p) ? ' class="have"' : ''}>${partName(p)}</li>`).join('')}</ul>
   ${l.libs ? `<p><b>還要在 Arduino IDE 安裝這些函式庫：</b></p><ul>${li(l.libs)}</ul>` : ''}
   ${head(2, '先搞懂這幾件事')}${l.concepts.map(([t, d]) => `<div class="card"><b>${t}</b><p>${d}</p></div>`).join('')}
+  ${l.derive ? `<p><b>一步步推導：</b>先自己想，再點開對照。</p>${l.derive.map(([t, d], n) => `<details><summary>${n + 1}. ${t}</summary><p>${d}</p></details>`).join('')}` : ''}
   ${head(3, '照著圖接線')}<p class="warn">🔌 接線或改線之前，先把 USB 拔掉。</p>${diagram(l.wiring)}
   <div class="tbl"><table><tr><th>元件</th><th>元件端子</th><th>Arduino</th><th>串聯電阻</th></tr>
   ${l.wiring.map(w => w.rows.map(r => `<tr><td>${w.c}</td><td>${r[1]}</td><td><b>${r[0]}</b></td><td>${r[2] || '—'}</td></tr>`).join('')).join('')}</table></div>
   ${l.wiringNote ? `<p class="note">${l.wiringNote}</p>` : ''}
   ${head(4, '一步一步做，做完就打勾')}<p class="stepbar"><progress id="stepp" max="${l.steps.length}" value="0"></progress> <span id="stept" role="status"></span></p>
   <ol class="steps">${l.steps.map((s, k) => `<li><label><input type="checkbox" data-step="${k}"${checked[k] ? ' checked' : ''}><span>${s}</span></label></li>`).join('')}</ol>
-  ${head(5, '把程式傳進板子')}<p class="src">按「複製」，貼到 Arduino IDE，再按左上角的 → 上傳。</p>${l.sketches.map(codeBlock).join('')}
+  ${l.sketches.length ? `${head(5, '把程式傳進板子')}<p class="src">按「複製」，貼到 Arduino IDE，再按左上角的 → 上傳。</p>${l.sketches.map(codeBlock).join('')}
   <div class="tbl"><table><tr><th>關鍵寫法</th><th>白話意思</th></tr>${l.explain.map(([c, d]) => `<tr><td><code>${esc(c)}</code></td><td>${d}</td></tr>`).join('')}</table></div>
-  ${codeBackup(l)}
+  ${codeBackup(l)}` : `${head(5, '這個專題不用寫程式')}<p class="note">UNO 只當 5V 電源，接上 USB 就可以量測。</p>`}
   ${l.analysis ? `<p><a class="btn primary" href="#${l.analysis}">📈 開啟數據分析工具</a></p>` : ''}
   ${head(6, '卡住了？點開看看')}<p class="src">卡住很正常，解決它的過程就是很好的學習紀錄。</p>${l.trouble.map(([p, f]) => `<details><summary>${p}</summary><p>${f}</p></details>`).join('')}
   <h3>💪 行有餘力，挑戰看看</h3><ul>${li(l.challenge)}</ul>
   ${head(7, '小測驗：考考自己')}<form id="quiz"></form>
+  ${l.ask ? `<h3>🎤 面試可能這樣追問</h3><ul>${li(l.ask)}</ul>` : ''}
   ${head(8, '把今天的成果記下來')}<ul>${li(l.record)}</ul>${rec}
   <label for="note">我的筆記：看到什麼現象？為什麼？怎麼改好的？</label>
   <textarea id="note" rows="5" placeholder="例：綠燈一直不亮，後來發現長短腳接反了。">${esc(bucket('notes')[l.id] || '')}</textarea>
@@ -185,14 +188,28 @@ function lessonPage(base) {
     $('pass').onchange = $('mins').oninput = $('tnote').oninput = put;
   }
   $('view').querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { S.theme[S.mode] = b.dataset.theme; save(); const y = scrollY; lessonPage(base); nav(base.id); scrollTo(0, y); });
-  bindCodeBackup(l);
+  if (l.sketches.length) bindCodeBackup(l);
   quiz(l);
 }
 
+const GROUPS = [['make', '🛠️ 喜歡動手做、解決生活問題', '做出真的能用的裝置。需要接觸程式。'],
+  ['measure', '🔬 喜歡量測、像研究員一樣找答案', '重點是數據和分析，程式大多現成。'],
+  ['theory', '🧮 喜歡推導、算數學物理，不太想寫程式', '重點是推導和計算，實驗只用來驗證。']];
+const OTHERS = [['太陽能板在不同光照、角度下的最大功率', '同屬半導體，貼近能源議題。需另購太陽能板。', '中'],
+  ['LED 導通電壓隨溫度的變化', '適合接在「LED 的顏色」後面當第二階段。', '中'],
+  ['用 Python 模擬量子井的能階', '很貼近電子物理，但要真的懂才撐得住追問，也要寫程式。', '高'],
+  ['粒子在盒子裡：量子點為什麼越小越偏藍', '純推導，不用器材。沒有自己的數據，容易像讀書報告。', '中高'],
+  ['先修大學普物，寫自己的筆記與解題', '不用器材，適合偏理論的人。', '中'],
+  ['用手機感測器做力學或磁場實驗', '最快上手，但做的人多。', '低']];
 function chooser() {
-  return `<p><b>5 選 1：</b>選好後，下面的接線、步驟、程式會跟著換。</p><div class="grid">${THEMES.map((t, i) => `<div class="card theme${t.key === themeKey() ? ' on' : ''}"><small>${t.tag}</small><b>${'ABCDE'[i]}. ${t.name}</b>
-    <p>${t.pain}</p><p class="src">物理：${t.physics}<br>成效指標：${t.metric}<br>難度：${t.level}・約 ${t.hours} 小時<br>加購：${t.buy}</p><p class="src">${t.fit}</p>
-    <button type="button" data-theme="${t.key}" aria-pressed="${t.key === themeKey()}">${t.key === themeKey() ? '✓ 已選' : '選這個'}</button></div>`).join('')}</div>`;
+  const card = (t, i) => `<div class="card theme${t.key === themeKey() ? ' on' : ''}"><small>${t.tag}</small><b>${'ABCDEFG'[i]}. ${t.name}</b>
+    <p>${t.pain}</p><p class="src">程式：${t.code}<br>物理：${t.physics}<br>成效指標：${t.metric}<br>難度：${t.level}・約 ${t.hours} 小時<br>加購：${t.buy}</p><p class="src">${t.fit}</p>
+    <button type="button" data-theme="${t.key}" aria-pressed="${t.key === themeKey()}">${t.key === themeKey() ? '✓ 已選' : '選這個'}</button></div>`;
+  return `<div class="note"><b>怎麼選？先問自己三件事</b>
+    <ol><li>哪一刻最讓你開心：做出會動的東西、量到漂亮的數據，還是推出一個式子？</li><li>願意花時間寫程式嗎？</li><li>有多少時間？時間少就做「認識板子 → 第 0～2 課 → 一個專題」。</li></ol>
+    <p>選自己真的好奇的那一題。有自己的問題、自己量的數據、說得出哪裡不準，比題目少見更重要。</p></div>
+    ${GROUPS.map(([g, name, d]) => `<h3>${name}</h3><p class="src">${d}</p><div class="grid">${THEMES.map((t, i) => t.group === g ? card(t, i) : '').join('')}</div>`).join('')}
+    <details><summary>還沒有喜歡的？看看其他方向（本站沒有逐步教學）</summary><div class="tbl"><table><tr><th>題目</th><th>特色</th><th>難度</th></tr>${OTHERS.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
 }
 
 function quiz(l) {
@@ -255,7 +272,7 @@ function home() {
     <div class="card"><span class="big" aria-hidden="true">📝</span><b>3. 記下來</b><p>做小測驗、拍照、寫下怎麼解決問題。</p></div></div>
   <h3>課程地圖</h3>
   ${stages.map((s, n) => `<section class="stage s${n}"><h4>${s}<small>${STAGE[s] || ''}</small></h4><div class="grid">${LESSONS.filter(l => l.stage === s).map(card).join('')}</div></section>`).join('')}
-  <p><a class="btn" href="#c1">🏆 看看期末專題（5 選 1）</a></p>
+  <p><a class="btn" href="#c1">🏆 看看期末專題（依興趣挑一個）</a></p>
   ${teacher ? '' : '<p class="src">你是老師、想先試做嗎？<button type="button" id="beteacher" class="textbtn">切換成老師身分</button></p>'}`;
   if (!teacher) $('beteacher').onclick = () => { $('mode').value = 'teacher'; $('mode').onchange({ target: $('mode') }); };
 }
@@ -357,6 +374,7 @@ function render() {
   else if (h === 'console') TOOLSET.console($('view'));
   else if (h === 'sound') TOOLSET.sound($('view'), bucket('data'), save);
   else if (h === 'led') TOOLSET.led($('view'), bucket('data'), save);
+  else if (h === 'boltz') TOOLSET.boltz($('view'), bucket('data'), save);
   else if (PAGES[h]) $('view').innerHTML = PAGES[h].replace(/\{\{(\w+)\}\}/g, (_, k) => codeBlock(k));
   else home();
   if (h === 'recorder') {

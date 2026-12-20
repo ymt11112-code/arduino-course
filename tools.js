@@ -1,4 +1,4 @@
-// 工具：序列埠控制台、音速分析、LED 能隙分析
+// 工具：序列埠控制台、音速分析、LED 能隙分析、波茲曼常數
 (() => {
 const $ = id => document.getElementById(id);
 
@@ -101,6 +101,40 @@ function led(view, store, save) {
   run();
 }
 
+/* ---------- 波茲曼常數 ---------- */
+function boltz(view, store, save) {
+  view.innerHTML = `<h2>波茲曼常數分析</h2>
+  <p class="lead">每行一筆：<b>電阻(kΩ) 電晶體電壓(V)</b>，用空格、逗號或直接從試算表貼上。至少 4 筆。</p>
+  <textarea id="bd" rows="10" aria-label="量測數據" placeholder="例（格式示意，請換成自己的數據）&#10;10 0.62&#10;100 0.56"></textarea>
+  <label for="bvs">5V 腳實際電壓 (V)</label><input id="bvs" type="number" step="0.001">
+  <label for="btemp">室溫 (°C)</label><input id="btemp" type="number" step="0.1">
+  <label for="brm">電表量電壓時的內阻 (MΩ)，填 0 表示不修正</label><input id="brm" type="number" step="1">
+  <div id="out"></div>`;
+  const ids = { bd: 'boltz', bvs: 'bvs', btemp: 'btemp', brm: 'brm' };
+  Object.entries(ids).forEach(([id, k]) => $(id).value = store[k] !== undefined ? store[k] : id === 'brm' ? '10' : '');
+  const run = e => {
+    if (e) { Object.entries(ids).forEach(([id, k]) => store[k] = $(id).value); save(); }
+    const vs = parseFloat($('bvs').value), T = parseFloat($('btemp').value) + 273.15, rm = parseFloat($('brm').value) || 0;
+    const say = t => { $('out').innerHTML = `<p class="src">${t}</p>`; };
+    if (!(vs > 0) || !(T > 0)) return say('請填 5V 腳電壓和室溫。');
+    const pts = parse($('bd').value).map(([rk, v]) => {
+      const I = (vs - v) / (rk * 1000) - (rm ? v / (rm * 1e6) : 0);    // 流進電晶體的電流 (A)
+      return rk > 0 && I > 0 ? [v, +Math.log(I).toFixed(5)] : null;
+    }).filter(Boolean);
+    if (pts.length < 4) return say(`可用的數據 ${pts.length} 筆，至少需要 4 筆。`);
+    const r = fit(pts);
+    if (!r || r.m <= 0) return say('電壓應隨電阻變大而降低，請檢查欄位順序。');
+    const k = 1.602176634e-19 / (r.m * T), dk = k * r.se / r.m, ref = 1.380649e-23;
+    $('out').innerHTML = `<div class="stats"><div><small>斜率 q/kT</small><b>${r.m.toFixed(2)} 1/V</b></div>
+    <div><small>波茲曼常數 k</small><b>${(k * 1e23).toFixed(3)} ± ${(dk * 1e23).toFixed(3)} ×10⁻²³ J/K</b></div>
+    <div><small>和公認值 1.381 的差距</small><b>${(Math.abs(k - ref) / ref * 100).toFixed(1)} %</b></div>
+    <div><small>電流 10 倍的電壓差</small><b>${(Math.LN10 / r.m * 1000).toFixed(1)} mV</b></div><div><small>R²</small><b>${r.r2.toFixed(5)}</b></div></div>
+    <p class="src">± 只來自斜率的 1 倍標準誤差，還要自己加上溫度的不確定度。</p>${plot(pts, r, '電壓 V (V)', 'ln I（I 以安培計）')}`;
+  };
+  Object.keys(ids).forEach(id => $(id).oninput = run);
+  run();
+}
+
 /* ---------- 序列埠控制台（Web Serial） ---------- */
 let port = null, writer = null, reader = null, lines = [], series = [], buffer = '';
 let labels = [];
@@ -184,5 +218,5 @@ function consolePage(view) {
   show();
 }
 
-window.TOOLSET = { sound, led, console: consolePage };
+window.TOOLSET = { sound, led, boltz, console: consolePage };
 })();
