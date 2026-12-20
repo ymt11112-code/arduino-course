@@ -101,3 +101,5 @@ ol.wires>li>div{flex:1;min-width:0}ol.wires label.inline{margin:0;gap:10px}ol.wi
 .wnum{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;color:#fff;font-weight:700;font-size:15px}
 b.pin{display:inline-block;border:2px solid var(--brand);border-radius:6px;padding:0 8px;line-height:1.4}
 .flow{margin:10px 0}.flow .stop{border:2px solid var(--brand);border-radius:12px;background:var(--card);padding:10px 14px}.flow .stop.strip{border-color:#e0a800;background:#fff3c4;color:#3a2e00}.flow .go{padding:6px 0 6px 28px;color:var(--mute)}
+.card.term{scroll-margin-top:76px;margin:10px 0}.card.term .head{display:inline-block;font-weight:700;font-size:15px;background:#10201f;color:#e4f1ee;border-radius:8px;padding:4px 10px}.card.term p{margin:8px 0 0}.card.term.flash{outline:3px solid #e0a800}
+.review{display:flex;flex-wrap:wrap;gap:8px}.review a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:4px 12px;text-decoration:none}.review small{color:var(--mute);white-space:nowrap}
