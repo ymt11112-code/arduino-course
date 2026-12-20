@@ -101,7 +101,13 @@ ol.wires>li>div{flex:1;min-width:0}ol.wires label.inline{margin:0;gap:10px}ol.wi
 .wnum{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;color:#fff;font-weight:700;font-size:15px}
 b.pin{display:inline-block;border:2px solid var(--brand);border-radius:6px;padding:0 8px;line-height:1.4}
 .flow{margin:10px 0}.flow .stop{border:2px solid var(--brand);border-radius:12px;background:var(--card);padding:10px 14px}.flow .stop.strip{border-color:#e0a800;background:#fff3c4;color:#3a2e00}.flow .go{padding:6px 0 6px 28px;color:var(--mute)}
-.card.term{scroll-margin-top:76px;margin:10px 0}.card.term .head{display:inline-block;font-weight:700;font-size:15px;background:#10201f;color:#e4f1ee;border-radius:8px;padding:4px 10px}.card.term p{margin:8px 0 0}.card.term.flash{outline:3px solid #e0a800}
 .review{display:flex;flex-wrap:wrap;gap:8px}.review a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:4px 12px;text-decoration:none}.review small{color:var(--mute);white-space:nowrap}
 .card.quest details{margin:8px 0 0;box-shadow:none}.card.quest .src a,.card.quest p a{text-decoration:underline}
 .card pre code{background:none;padding:0;border-radius:0;font-size:inherit}
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;align-items:stretch}.viewer .code{margin:10px 0}.viewer pre{font-size:13px}
+.viewer .ln{display:block;min-height:1.55em;padding:0 8px 0 6px;border-left:3px solid transparent;cursor:help;white-space:pre}.viewer .ln:not([data-key]){cursor:default}
+.viewer .ln.new{border-left-color:#ffd23f}.viewer .ln[data-key]:hover,.viewer .ln.on{background:rgba(255,210,63,.22)}
+.viewer .tip{background:var(--card);color:var(--ink);border:2px solid #e0a800;border-radius:12px;padding:10px 12px;font:15px/1.65 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;white-space:normal}
+.viewer .tip p{margin:4px 0}.viewer .tip code{background:var(--soft);border-radius:4px;padding:1px 4px;color:var(--ink)}.viewer .tip .back{font-size:14px}
+.viewer .dot{display:inline-block;width:4px;height:14px;background:#ffd23f;vertical-align:middle}.viewer .side{margin-top:10px}
+@media (max-width:999px){.viewer{display:block}.viewer .side{margin:0 0 10px}.viewer pre .tip{margin:4px 0 8px;position:sticky;left:0;max-width:min(520px,78vw)}}

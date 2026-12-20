@@ -133,8 +133,7 @@ function lessonPage(base) {
   ${l.wiringNote ? `<p class="note">${l.wiringNote}</p>` : ''}
   ${head(4, '一步一步做，做完就打勾')}<p class="stepbar"><progress id="stepp" max="${l.steps.length}" value="0"></progress> <span id="stept" role="status"></span></p>
   <ol class="steps">${l.steps.map((s, k) => `<li><label><input type="checkbox" data-step="${k}"${checked[k] ? ' checked' : ''}><span>${s}</span></label></li>`).join('')}</ol>
-  ${l.sketches.length ? `${head(5, '把程式傳進板子')}<p class="src">按「複製」，貼到 Arduino IDE，再按左上角的 → 上傳。</p>${l.sketches.map(codeBlock).join('')}
-  ${CODEHELP.render(l.id, l.sketches, l.explain)}
+  ${l.sketches.length ? `${head(5, '把程式傳進板子')}<p class="src">按「複製」，貼到 Arduino IDE，再按左上角的 → 上傳。</p>${CODEHELP.render(l.id, l.sketches, l.explain, codeBlock)}
   ${codeBackup(l)}` : `${head(5, '這個專題不用寫程式')}<p class="note">UNO 只當 5V 電源，接上 USB 就可以量測。</p>`}
   ${l.analysis ? `<p><a class="btn primary" href="#${l.analysis}">📈 開啟數據分析工具</a></p>` : ''}
   ${head(6, '卡住了？點開看看')}<p class="src">卡住很正常，解決它的過程就是很好的學習紀錄。</p>${l.trouble.map(([p, f]) => `<details><summary>${p}</summary><p>${f}</p></details>`).join('')}
@@ -380,7 +379,9 @@ $('menu').onclick = () => document.body.classList.toggle('open');
 addEventListener('hashchange', render);
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('[data-code]');
-  if (a) CODEHELP.go(a.dataset.code, a.dataset.from);
+  if (!a) return;
+  CODEHELP.go(a.dataset.code, a.dataset.from);
+  if (a.getAttribute('href') === location.hash) { e.preventDefault(); CODEHELP.arrive(); }   // 同一頁的連結不會換頁
 });
 render();
 // 收到另一台裝置的資料後重畫；正在打字時不打斷
