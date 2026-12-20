@@ -1,0 +1,91 @@
+// 新手看得懂的接線圖：板子照片標孔位＋一條線一句話；第0課另有麵包板實體圖
+window.WIRING = (() => {
+// 腳位在 board.jpg（944×704）上的位置
+const TOP = { GND: 443, D13: 472, D12: 502, D11: 530, D10: 560, D9: 589, D8: 618, D7: 665, D6: 694, D5: 723, D4: 753, D3: 783, D2: 812 };
+const BOTTOM = { '3.3V': 503, '5V': 533, GND: 563, A0: 682, A1: 711, A2: 740, A3: 770, A4: 801, A5: 829 };
+const FIXED = { '5V': ['紅', '#e53935'], '3.3V': ['粉紅', '#d81b60'], GND: ['黑', '#263238'] };
+const SIGNAL = [['綠', '#2e7d32'], ['黃', '#f9a825'], ['藍', '#1e88e5'], ['紫', '#8e24aa'], ['橙', '#ef6c00'], ['棕', '#6d4c41'], ['灰', '#757575'], ['青', '#00acc1']];
+const num = i => `<span class="wnum" style="background:${i.color}">${i.n}</span>`;
+
+// 同一支腳要接多個地方時合成一組
+function group(wiring) {
+  const map = new Map();
+  wiring.forEach(w => w.rows.forEach(([pin, term, res]) => {
+    if (!map.has(pin)) map.set(pin, []);
+    map.get(pin).push({ part: w.c, term, res });
+  }));
+  let s = 0;
+  return [...map].map(([pin, ends], i) => {
+    const [name, color] = FIXED[pin] || SIGNAL[s++ % SIGNAL.length];
+    return { n: i + 1, pin, ends, name, color };
+  });
+}
+
+function photo(wires) {
+  const power = wires.some(w => w.pin === '5V' || w.pin === '3.3V');
+  let s = '<image href="board.jpg" x="0" y="0" width="944" height="704"/>';
+  wires.forEach(w => {
+    const top = TOP[w.pin] !== undefined && !(w.pin === 'GND' && power);
+    const x = top ? TOP[w.pin] : BOTTOM[w.pin];
+    if (x === undefined) return;
+    const sy = top ? 45 + (x - 356) * 0.06 : 632, cy = top ? -24 : 732;
+    s += `<line x1="${x}" y1="${top ? cy : sy}" x2="${x}" y2="${top ? sy : cy}" stroke="#fff" stroke-width="7"/><line x1="${x}" y1="${top ? cy : sy}" x2="${x}" y2="${top ? sy : cy}" stroke="${w.color}" stroke-width="4"/>`;
+    s += `<circle cx="${x}" cy="${sy}" r="9" fill="${w.color}" stroke="#fff" stroke-width="3"/><circle cx="${x}" cy="${cy}" r="14" fill="${w.color}" stroke="#fff" stroke-width="2"/>`;
+    s += `<text class="pnum" x="${x}" y="${cy + 6}" text-anchor="middle">${w.n}</text><text class="pinname" x="${x}" y="${top ? cy - 24 : cy + 40}" text-anchor="middle">${w.pin.replace(/^D/, '')}</text>`;
+  });
+  return `<div class="scroll"><svg class="pinphoto" viewBox="0 -72 944 852" role="img" aria-label="Arduino 照片，標出本課要插的孔">${s}</svg></div>`;
+}
+
+function sentence(w) {
+  const end = e => `${e.part}${/[A-Za-z0-9]$/.test(e.part) ? ' ' : ''}的<b>${e.term}</b>${e.res ? `（中間串一顆 <b>${e.res}</b> 電阻）` : ''}`;
+  const from = `用<b>${w.name}線</b>，一頭插板子的 <b class="pin">${w.pin.replace(/^D/, '')}</b>`;
+  if (w.ends.length === 1) return [`${from}，另一頭接 ${end(w.ends[0])}。`, ''];
+  const hub = w.pin === 'GND' ? '麵包板的<b>藍色（−）長條</b>' : w.pin === '5V' || w.pin === '3.3V' ? '麵包板的<b>紅色（＋）長條</b>' : '麵包板的<b>一個空直排</b>';
+  return [`${from}，另一頭插${hub}。再從那裡分別接到：`, `<ul>${w.ends.map(e => `<li>${end(e)}</li>`).join('')}</ul>`];
+}
+
+/* 第0課：麵包板實體圖 */
+function blink() {
+  const X = c => 70 + (c - 1) * 34, Y = { a: 190, b: 218, c: 246, d: 274, e: 302 };
+  let s = '<rect x="120" y="14" width="420" height="62" rx="10" fill="#14618f"/><text x="330" y="30" text-anchor="middle" fill="#fff" font-size="13">Arduino 板子上排插孔</text>';
+  const pins = [['GND', 190], ['13', 236], ['12', 282], ['~11', 328], ['~10', 374], ['~9', 420], ['8', 466]];
+  pins.forEach(([p, x]) => { s += `<rect x="${x - 11}" y="56" width="22" height="18" fill="#111"/><text x="${x}" y="50" text-anchor="middle" fill="#fff" font-weight="700" font-size="${p === '8' || p === 'GND' ? 18 : 13}">${p}</text>`; });
+  s += '<rect x="40" y="150" width="540" height="182" rx="12" fill="#f3f1ea" stroke="#b9b4a6" stroke-width="2"/>';
+  [7, 9, 14].forEach(c => { s += `<rect x="${X(c) - 13}" y="176" width="26" height="140" rx="8" fill="#ffe08a"/>`; });
+  for (let c = 1; c <= 15; c++) {
+    s += `<text x="${X(c)}" y="170" text-anchor="middle" font-size="12" fill="#555">${c}</text>`;
+    Object.values(Y).forEach(y => { s += `<rect x="${X(c) - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="#4a4a4a"/>`; });
+  }
+  Object.entries(Y).forEach(([k, y]) => { s += `<text x="52" y="${y + 4}" text-anchor="middle" font-size="13" fill="#555">${k}</text>`; });
+  const wire = (d, c) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+  s += wire(`M190 65 C190 130 ${X(7)} 120 ${X(7)} ${Y.a}`, '#263238') + wire(`M466 65 C466 130 ${X(14)} 120 ${X(14)} ${Y.a}`, '#2e7d32');
+  // 220Ω 電阻（藍色五環）
+  s += `<line x1="${X(9)}" y1="${Y.c}" x2="${X(14)}" y2="${Y.c}" stroke="#9a9a9a" stroke-width="4"/><rect x="${X(10) - 6}" y="${Y.c - 12}" width="114" height="24" rx="10" fill="#7fc4e8" stroke="#3b7fa6"/>`;
+  ['#d32f2f', '#d32f2f', '#111', '#111', '#6d4c41'].forEach((c, i) => { s += `<rect x="${X(10) + 6 + i * 17 + (i === 4 ? 14 : 0)}" y="${Y.c - 12}" width="7" height="24" fill="${c}"/>`; });
+  // LED：長腳在第 9 排、短腳在第 7 排
+  s += `<path d="M${X(9)} ${Y.e} V350 L322 378" fill="none" stroke="#9a9a9a" stroke-width="4"/><path d="M${X(7)} ${Y.e} L294 378" fill="none" stroke="#9a9a9a" stroke-width="4"/>`;
+  s += '<path d="M283 414 v-20 a25 25 0 0 1 50 0 v20 z" transform="translate(0 0)" fill="#e53935"/><rect x="279" y="412" width="58" height="9" rx="3" fill="#c62828"/>';
+  s += `<text x="${X(9) + 14}" y="352" font-size="15" font-weight="700">長腳＋</text><text x="${X(7) - 14}" y="352" text-anchor="end" font-size="15" font-weight="700">短腳－</text>`;
+  const tag = (n, x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="#0b6e69" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">${n}</text>`;
+  s += tag(1, 360, 402) + tag(2, X(11) + 17, Y.c - 30) + tag(3, 505, 118) + tag(4, 212, 118);
+  return `<div class="scroll"><svg class="bread" viewBox="0 0 620 430" role="img" fill="#14302f" aria-label="第0課麵包板接法，步驟同下方文字">${s}</svg></div>
+  <ol class="howto">
+    <li><b>紅色 LED：</b>長腳插 <b>e9</b>，短腳插 <b>e7</b>。</li>
+    <li><b>220Ω 電阻：</b>一腳插 <b>c9</b>，另一腳插 <b>c14</b>。電阻沒有方向。藍色五環是「紅紅黑黑棕」。</li>
+    <li><b>綠線：</b>板子的 <b>8</b> → 麵包板 <b>a14</b>。</li>
+    <li><b>黑線：</b>板子的 <b>GND</b> → 麵包板 <b>a7</b>。</li>
+  </ol>
+  <div class="note"><b>麵包板只要記一件事：</b>同一個編號的直排（a～e）裡面是相通的（圖中黃色），不同編號不通。所以電流是：8 → 第14排 → 電阻 → 第9排 → LED → 第7排 → GND。編號不必和圖一樣，「哪些東西在同一排」一樣就好。線的顏色也可以隨意。</div>`;
+}
+
+return {
+  render(wiring, id) {
+    const wires = group(wiring);
+    const shared = wires.some(w => w.ends.length > 1);
+    return `${id === 'l0' ? '<p><b>照這張圖插就可以：</b></p>' + blink() + '<p><b>板子上的孔在哪裡：</b></p>' : '<p><b>先看板子要插哪幾個孔</b>（圓圈裡的號碼對應下面的說明）：</p>'}
+    ${photo(wires)}
+    <ol class="wires">${wires.map(w => { const [main, list] = sentence(w); return `<li>${num(w)}<div><label class="inline"><input type="checkbox"><span>${main}</span></label>${list}</div></li>`; }).join('')}</ol>
+    <p class="src">接好一條就打勾（打勾只是幫你記，重新整理會清掉）。線的顏色是建議，用別的顏色也能動。${shared ? '麵包板長邊的紅、藍長條是整條相通的。' : ''}</p>`;
+  }
+};
+})();

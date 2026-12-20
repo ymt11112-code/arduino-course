@@ -58,27 +58,6 @@ function nav(cur) {
   $('nav').innerHTML = h;
 }
 
-/* ---------- 接線圖（由接線表自動產生） ---------- */
-const PIN_COLOR = p => p === 'GND' ? 'var(--w-gnd)' : (p === '5V' || p === '3.3V') ? 'var(--w-vcc)' : p[0] === 'A' ? 'var(--w-ana)' : 'var(--w-dig)';
-function diagram(wiring) {
-  const H = 30, G = 14;
-  let y = G, body = '';
-  wiring.forEach(w => {
-    const top = y, h = w.rows.length * H;
-    body += `<rect class="box" x="400" y="${top}" width="210" height="${h}" rx="6"/><text class="lbl" x="505" y="${top - 3}" text-anchor="middle">${esc(w.c)}</text>`;
-    w.rows.forEach(([pin, term, res]) => {
-      const m = y + H / 2;
-      body += `<rect class="pin" x="10" y="${y + 4}" width="70" height="${H - 8}" rx="4"/><text x="45" y="${m + 5}" text-anchor="middle">${esc(pin)}</text>`;
-      body += `<line x1="80" y1="${m}" x2="400" y2="${m}" stroke="${PIN_COLOR(pin)}" stroke-width="3"/>`;
-      if (res) body += `<rect class="res" x="205" y="${m - 10}" width="64" height="20" rx="3"/><text x="237" y="${m + 5}" text-anchor="middle">${esc(res)}</text>`;
-      body += `<text x="410" y="${m + 5}">${esc(term)}</text>`;
-      y += H;
-    });
-    y += G + 8;
-  });
-  return `<div class="scroll"><svg class="wire" viewBox="0 0 620 ${y}" role="img" aria-label="接線圖，內容同下方接線表">${body}</svg></div>`;
-}
-
 /* ---------- 程式碼 ---------- */
 function codeBlock(key) {
   return `<div class="code"><div><span>${key}.ino</span><button type="button" data-copy="${key}">複製</button></div><pre><code>${esc(SKETCHES[key] || '')}</code></pre></div>`;
@@ -148,9 +127,9 @@ function lessonPage(base) {
   ${l.libs ? `<p><b>還要在 Arduino IDE 安裝這些函式庫：</b></p><ul>${li(l.libs)}</ul>` : ''}
   ${head(2, '先搞懂這幾件事')}${l.concepts.map(([t, d]) => `<div class="card"><b>${t}</b><p>${d}</p></div>`).join('')}
   ${l.derive ? `<p><b>一步步推導：</b>先自己想，再點開對照。</p>${l.derive.map(([t, d], n) => `<details><summary>${n + 1}. ${t}</summary><p>${d}</p></details>`).join('')}` : ''}
-  ${head(3, '照著圖接線')}<p class="warn">🔌 接線或改線之前，先把 USB 拔掉。</p>${diagram(l.wiring)}
-  <div class="tbl"><table><tr><th>元件</th><th>元件端子</th><th>Arduino</th><th>串聯電阻</th></tr>
-  ${l.wiring.map(w => w.rows.map(r => `<tr><td>${w.c}</td><td>${r[1]}</td><td><b>${r[0]}</b></td><td>${r[2] || '—'}</td></tr>`).join('')).join('')}</table></div>
+  ${head(3, '照著圖接線')}<p class="warn">🔌 接線或改線之前，先把 USB 拔掉。</p>${WIRING.render(l.wiring, l.id === 'c1' ? l.stepsKey : l.id)}
+  <details><summary>看表格版</summary><div class="tbl"><table><tr><th>元件</th><th>元件端子</th><th>Arduino</th><th>串聯電阻</th></tr>
+  ${l.wiring.map(w => w.rows.map(r => `<tr><td>${w.c}</td><td>${r[1]}</td><td><b>${r[0]}</b></td><td>${r[2] || '—'}</td></tr>`).join('')).join('')}</table></div></details>
   ${l.wiringNote ? `<p class="note">${l.wiringNote}</p>` : ''}
   ${head(4, '一步一步做，做完就打勾')}<p class="stepbar"><progress id="stepp" max="${l.steps.length}" value="0"></progress> <span id="stept" role="status"></span></p>
   <ol class="steps">${l.steps.map((s, k) => `<li><label><input type="checkbox" data-step="${k}"${checked[k] ? ' checked' : ''}><span>${s}</span></label></li>`).join('')}</ol>
