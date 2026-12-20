@@ -237,6 +237,16 @@ PAGES.schools = `
 <h3>比較表</h3>
 <div class="tbl"><table><tr><th>學校</th><th>系組</th><th>名額</th><th>第一階段篩選倍率</th><th>學測占比</th><th>第二階段（%）</th><th>甄試日</th></tr>
 ${R.map(([c, s, d, n, m, p, q, day]) => `<tr><td>${s}</td><td><a href="${url(c)}" target="_blank" rel="noopener">${d}</a></td><td>${n}</td><td>${m}</td><td>${p}%</td><td>${q}</td><td>${day}</td></tr>`).join('')}</table></div>
+<h3>備用選擇：三所中字輩以外的學校</h3>
+<p>依據天下《Cheers》<a href="https://www2.nchu.edu.tw/news-detail/id/61149" target="_blank" rel="noopener">2026 企業最愛大學生調查</a>（企業人資主管票選）和是否有相關科系挑選。調查反映企業的印象，<b>不代表學風</b>，學風建議實際參訪、問在學學長姐。</p>
+<div class="tbl"><table><tr><th>學校（調查結果）</th><th>系組</th><th>名額</th><th>第一階段篩選倍率</th><th>學測占比</th><th>第二階段（%）</th><th>甄試日</th></tr>
+<tr><td rowspan="2">淡江大學<br><small>全國第 11、私校第 1</small></td><td><a href="${url('014342')}" target="_blank" rel="noopener">物理（量子材料組）</a></td><td>50</td><td>數A 6、自 3</td><td>30%</td><td>審查 30、面試 40</td><td>5/14–16</td></tr>
+<tr><td><a href="${url('014352')}" target="_blank" rel="noopener">物理（天文與基礎物理組）</a></td><td>10</td><td>數A 6、自 3</td><td>30%</td><td>審查 30、面試 40</td><td>5/14–15</td></tr>
+<tr><td>元智大學<br><small>全國第 17</small></td><td><a href="${url('040262')}" target="_blank" rel="noopener">電機（丙組：半導體、光電）</a></td><td>39</td><td>國英數A 3</td><td>50%</td><td>審查 50（未列面試或筆試）</td><td>—</td></tr>
+<tr><td rowspan="3">中原大學<br><small>進步 3 名，名次未查到</small></td><td><a href="${url('008022')}" target="_blank" rel="noopener">物理（物理組）</a></td><td>33</td><td>數A 3、自 6</td><td>40%</td><td>審查 40、面試 20</td><td>5/15–16</td></tr>
+<tr><td><a href="${url('008032')}" target="_blank" rel="noopener">物理（光電與材料科學組）</a></td><td>38</td><td>數A 3、自 6</td><td>40%</td><td>審查 40、面試 20</td><td>5/15–16</td></tr>
+<tr><td><a href="${url('008182')}" target="_blank" rel="noopener">電子工程</a></td><td>101</td><td>英 3</td><td>50%</td><td>審查 40、團體面談 10</td><td>5/15–16</td></tr></table></div>
+<p class="note"><b>另可留意臺北科技大學</b>（調查全國第 9）的光電工程系、電子工程系。高中生走「科技校院四年制申請入學」，是另一套管道，名額與規定請查<a href="https://www.jctv.ntut.edu.tw/caac/" target="_blank" rel="noopener">該招生委員會</a>簡章，本頁未能取得官方數字。</p>
 <h3>挑志願前要注意</h3>
 <ul><li>申請入學可選的校系數有上限（歷年為 6 個），以當年簡章為準。</li>
 <li>甄試日期相同的可能撞期：5/14（臺大、中興、中正）、5/15（清大、成大物理、中山物理）、5/19（交大電物、中央物理）、5/20（交大光電、成大光電）。</li>
