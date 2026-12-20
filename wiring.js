@@ -73,10 +73,35 @@ function blink() {
   <ol class="howto">
     <li><b>紅色 LED：</b>長腳插 <b>e9</b>，短腳插 <b>e7</b>。</li>
     <li><b>220Ω 電阻：</b>一腳插 <b>c9</b>，另一腳插 <b>c14</b>。電阻沒有方向。藍色五環是「紅紅黑黑棕」。</li>
-    <li><b>綠線：</b>板子的 <b>8</b> → 麵包板 <b>a14</b>。</li>
-    <li><b>黑線：</b>板子的 <b>GND</b> → 麵包板 <b>a7</b>。</li>
+    <li><b>綠線：</b>Arduino 的 <b>8 號腳</b> → 麵包板 <b>a14</b>。</li>
+    <li><b>黑線：</b>Arduino 的 <b>GND</b> → 麵包板 <b>a7</b>。</li>
   </ol>
-  <div class="note"><b>麵包板只要記一件事：</b>同一個編號的直排（a～e）裡面是相通的（圖中黃色），不同編號不通；中間凹槽另一邊的 f～j 是另一組，紅藍長條這一課用不到。所以電流是：8 → 第14排 → 電阻 → 第9排 → LED → 第7排 → GND。編號不必和圖一樣，「哪些東西在同一排」一樣就好。線的顏色也可以隨意。</div>`;
+  <h4>電是怎麼走的？</h4>
+  <p>先記兩條規則：</p>
+  <ul>
+    <li><b>同一直排是通的。</b>圖上黃色直條的底下藏著一片金屬夾，插在同一排的腳，等於綁在一起。</li>
+    <li><b>不同直排不通。</b>第 7、9、14 排之間本來沒有連接，要靠<b>零件或電線搭橋</b>。所以電阻跨 9 和 14、LED 跨 7 和 9。</li>
+  </ul>
+  <p>電要從起點出發、走到終點，接成一條不中斷的路，燈才會亮：</p>
+  <div class="flow">
+    <div class="stop"><b>起點：Arduino 的 8 號腳</b>（板子上的腳，<u>不是</u>麵包板第 8 排）。程式寫 HIGH 時，它送出 5V，像電池的＋極。</div>
+    <div class="go">↓ 沿著<b>綠線</b>走</div>
+    <div class="stop strip"><b>麵包板第 14 排</b>：綠線插 a14、電阻插 c14。兩支腳碰到同一片金屬，電從綠線傳給電阻。</div>
+    <div class="go">↓ 穿過<b>電阻</b>，從第 14 排走到第 9 排</div>
+    <div class="stop strip"><b>第 9 排</b>：電阻另一腳插 c9、LED 長腳插 e9。電從電阻傳給 LED。</div>
+    <div class="go">↓ 穿過 <b>LED</b>，從長腳走到短腳，<b>燈就亮了</b></div>
+    <div class="stop strip"><b>第 7 排</b>：LED 短腳插 e7、黑線插 a7。電從 LED 傳給黑線。</div>
+    <div class="go">↓ 沿著<b>黑線</b>走</div>
+    <div class="stop"><b>終點：Arduino 的 GND</b>，像電池的－極。</div>
+  </div>
+  <div class="note"><b>用水來想：</b>8 號腳是抽水機，電線是水管，電阻是一段比較細的水管（讓水流不要太大），LED 是只能單向轉的水車，GND 是水流回去的水池。任何一處斷掉，整條就不流了。</div>
+  <p><b>為什麼一定要電阻？</b>LED 自己不會限制電流，直接接 5V 會因電流太大而燒壞。紅色 LED 亮的時候自己分掉約 2V，剩下 3V 落在電阻上，電流是 3V ÷ 220Ω ≈ 14 mA，安全又夠亮。</p>
+  <p><b>想一想（先猜答案，再點開）</b></p>
+  <details><summary>黑線從 a7 改插 b7，燈還會亮嗎？</summary><p>會。a7 和 b7 在同一排，本來就相通。</p></details>
+  <details><summary>黑線從 a7 改插 a8，燈還會亮嗎？</summary><p>不會。第 8 排沒有接到 LED，路斷了。</p></details>
+  <details><summary>LED 插反（長腳插 e7、短腳插 e9）呢？</summary><p>不會亮。LED 只讓電從長腳走到短腳。換回來就好。</p></details>
+  <details><summary>程式寫 LOW 的時候呢？</summary><p>不亮。8 號腳變成 0V，和 GND 一樣，沒有電壓差，電就不流。閃爍就是 HIGH、LOW 輪流。</p></details>
+  <p class="src">你的排數不必和圖一樣，「哪些腳在同一排」一樣就好；電線顏色也可以隨意。中間凹槽另一邊的 f～j 是另外一組，紅藍長條這一課用不到。</p>`;
 }
 
 return {
