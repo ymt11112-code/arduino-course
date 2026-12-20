@@ -131,6 +131,27 @@ PAGES.recorder = `
 <p id="recmsg" role="status" class="src"></p>
 <p class="warn">通行碼只給學生本人，試算表不要公開共用。拍照時避免拍到臉、姓名、學生證。</p>`;
 
+PAGES.cloud = `
+<h2>雲端同步（Google 試算表）</h2>
+<p class="lead">填一次，打勾、測驗、筆記、實驗數據和你的程式就會自動存到老師的試算表。換電腦填同樣兩欄，接著做。</p>
+<div id="cform">
+<h3>學生：填這兩欄</h3>
+<label for="curl">同步網址（老師提供，結尾是 /exec）</label><input id="curl" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+<label for="ccode">我的同步碼（k 開頭，只給你本人）</label><input id="ccode" type="text" autocomplete="off" autocapitalize="none">
+<p><button type="button" id="csave">儲存並開始同步</button> <button type="button" id="cout" hidden>共用電腦：登出並清除本機資料</button></p>
+<p id="cmsg" role="status"></p>
+</div>
+<p class="note">右上角出現「已雲端同步」才代表存好了。筆記老師看得到，請不要寫個人資料。</p>
+<h3>老師：第一次設定</h3>
+<ol>
+<li>照「<a href="#recorder">紀錄工具安裝</a>」部署 Apps Script（用最新的 Code.gs）。存取權要選「所有人」。</li>
+<li><b>之前部署過的：</b>貼上新的 Code.gs 後，到「部署 → 管理部署作業 → 編輯」，版本選「新版本」再部署，網址才不會變。</li>
+<li>重新整理試算表，選單「實作紀錄 → 新增學生同步碼」，每人一組。自己也建一組。</li>
+<li>把網址和個人同步碼分別交給學生。<b>不要寫進 GitHub 或公開的地方。</b></li>
+<li>學生在各課「我的程式備份」儲存的程式，會一版一列列在「程式」工作表。</li>
+<li>「進度」工作表可看每個人的摘要。請不要手動修改「版本」和「資料」欄。</li>
+</ol>`;
+
 // 面談題庫：[類別, 問題, 回答思路, 追問]
 window.QUESTIONS = [
   ['動機', '為什麼想讀電子物理，而不是電機或物理系？', '先說一個自己的具體經驗引出興趣，再說電物在物理基礎與元件應用之間的定位；提一個你查過的系上研究方向。', '你知道本系有哪些研究領域？'],

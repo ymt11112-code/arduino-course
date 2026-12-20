@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // 公開的 GitHub Pages 預設給學生；本機與私人線上版預設教師試做
-let S = { mode: location.hostname.endsWith('github.io') ? 'student' : 'teacher', theme: {}, url: '', steps: {}, quiz: {}, notes: {}, pass: {}, parts: {}, data: {} };
+let S = { mode: location.hostname.endsWith('github.io') ? 'student' : 'teacher', theme: {}, url: '', steps: {}, quiz: {}, notes: {}, pass: {}, parts: {}, data: {}, code: {} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const save = () => { S.updated = Date.now(); store(); SYNC.push(); };
@@ -35,7 +35,7 @@ const quizBest = id => bucket('quiz')[id];
 
 /* ---------- 導覽 ---------- */
 const TOOLS = [['value', '值不值得學'], ['parts', '器材盤點'], ['console', '序列埠控制台'], ['sound', '音速分析'], ['led', 'LED 能隙分析'],
-  ['portfolio', '學習歷程'], ['interview', '面談教戰'], ['advanced', '進階／Webduino'], ['recorder', '紀錄工具安裝'], ['report', '試做報告']];
+  ['portfolio', '學習歷程'], ['interview', '面談教戰'], ['advanced', '進階／Webduino'], ['recorder', '紀錄工具安裝'], ['cloud', '雲端同步（試算表）'], ['report', '試做報告']];
 
 function nav(cur) {
   const link = (id, t, extra = '') => `<a href="#${id}"${cur === id ? ' aria-current="page"' : ''}>${esc(t)}${extra}</a>`;
@@ -88,6 +88,35 @@ document.addEventListener('click', async e => {
   }
 });
 
+/* ---------- 學生自己的程式備份 ---------- */
+const CODE_MAX = 20000;
+function codeBackup(l) {
+  const c = bucket('code')[l.stepsKey] || {};
+  const where = window.claude && window.claude.use ? '儲存後跟著帳號同步到雲端。'
+    : SYNC.config().code ? '儲存後自動備份到試算表的「程式」工作表，每一版都會留著。'
+    : '尚未設定雲端同步，目前<b>只存在這個瀏覽器</b>。<a href="#cloud">前往設定</a>';
+  return `<div class="card"><b>我的程式備份</b><p>${where}</p>
+    <p>在 Arduino IDE 按 Ctrl+S 存檔，再選那個 .ino 檔（通常在「文件 → Arduino」裡）；也可以把程式貼到下面的框。</p>
+    <p><label for="codefile">選 .ino 檔</label> <input id="codefile" type="file" accept=".ino,.txt"></p>
+    <textarea id="mycode" rows="8" spellcheck="false" aria-label="我的程式">${esc(c.text || '')}</textarea>
+    <p><button type="button" id="savecode">儲存這一版</button> <span id="codemsg" role="status">${c.at ? '上次儲存：' + new Date(c.at).toLocaleString('zh-TW') : ''}</span></p></div>`;
+}
+function bindCodeBackup(l) {
+  const put = () => {
+    const text = $('mycode').value, msg = t => { $('codemsg').textContent = t; };
+    if (!text.trim()) return msg('沒有內容，未儲存。');
+    if (text.length > CODE_MAX) return msg('超過 ' + CODE_MAX + ' 字，未儲存。');
+    bucket('code')[l.stepsKey] = { text, at: Date.now() }; save(); msg('已儲存：' + new Date().toLocaleString('zh-TW'));
+  };
+  $('savecode').onclick = put;
+  $('codefile').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (f.size > CODE_MAX * 4) { $('codemsg').textContent = '檔案太大，請確認選的是 .ino 檔。'; return; }
+    $('mycode').value = await f.text(); put(); e.target.value = '';
+  };
+}
+
 /* ---------- 課程頁 ---------- */
 function lessonPage(base) {
   const l = eff(base);
@@ -113,6 +142,7 @@ function lessonPage(base) {
   <ol class="steps">${l.steps.map((s, k) => `<li><label><input type="checkbox" data-step="${k}"${checked[k] ? ' checked' : ''}><span>${s}</span></label></li>`).join('')}</ol>
   <h3>5. 程式</h3>${l.sketches.map(codeBlock).join('')}
   <div class="tbl"><table><tr><th>關鍵寫法</th><th>意思</th></tr>${l.explain.map(([c, d]) => `<tr><td><code>${esc(c)}</code></td><td>${d}</td></tr>`).join('')}</table></div>
+  ${codeBackup(l)}
   ${l.analysis ? `<p><a class="btn" href="#${l.analysis}">開啟數據分析工具</a></p>` : ''}
   <h3>6. 卡住了？</h3>${l.trouble.map(([p, f]) => `<details><summary>${p}</summary><p>${f}</p></details>`).join('')}
   <h3>7. 挑戰</h3><ul>${li(l.challenge)}</ul>
@@ -136,6 +166,7 @@ function lessonPage(base) {
     $('pass').onchange = $('mins').oninput = $('tnote').oninput = put;
   }
   $('view').querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { S.theme[S.mode] = b.dataset.theme; save(); const y = scrollY; lessonPage(base); nav(base.id); scrollTo(0, y); });
+  bindCodeBackup(l);
   quiz(l);
 }
 
@@ -243,6 +274,36 @@ function interview() {
   };
 }
 
+/* ---------- 試算表同步設定 ---------- */
+function cloudPage() {
+  $('view').innerHTML = PAGES.cloud;
+  const form = $('cform');
+  if (window.claude && window.claude.use) { form.innerHTML = '<p class="note">你現在用的是 claude.ai 線上版，進度會跟著帳號自動同步，不用設定。下面的試算表同步用於 GitHub 版與本機版。</p>'; return; }
+  const cfg = SYNC.config(), msg = t => { $('cmsg').textContent = t; };
+  $('curl').value = cfg.url || ''; $('ccode').value = cfg.code || '';
+  $('cout').hidden = !cfg.code;
+  $('csave').onclick = async () => {
+    const url = $('curl').value.trim().split('?')[0], code = $('ccode').value.trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) && !/^http:\/\/127\.0\.0\.1/.test(url)) return msg('網址應為 https://script.google.com/…/exec');
+    if (!code) return msg('請輸入同步碼。');
+    msg('測試連線中…');
+    try { await SYNC.connect(url, code); location.reload(); }
+    catch (e) { msg('連不上：' + e.message); }
+  };
+  $('cout').onclick = async () => {
+    msg('儲存中…');
+    try { await SYNC.logout(); location.reload(); }
+    catch (e) { msg('還沒存到試算表，為避免遺失，沒有清除。'); }
+  };
+}
+
+// 給老師在試算表看的摘要
+function summary() {
+  const done = LESSONS.filter(l => progress(l) === 100).length;
+  return (S.mode === 'teacher' ? '教師' : '學生') + ` 完成 ${done}/${LESSONS.length} 課｜` +
+    LESSONS.filter(l => progress(l) || quizBest(l.id) != null).map(l => `${l.id} ${progress(l)}%${quizBest(l.id) != null ? ' 測驗' + quizBest(l.id) : ''}`).join('、');
+}
+
 /* ---------- 路由 ---------- */
 function render() {
   clearInterval(timer);
@@ -252,6 +313,7 @@ function render() {
   else if (h === 'board') { BOARD.render($('view')); quiz({ id: 'board', quiz: BOARD.quiz }); }
   else if (h === 'parts') parts();
   else if (h === 'report') report();
+  else if (h === 'cloud') cloudPage();
   else if (h === 'interview') interview();
   else if (h === 'console') TOOLSET.console($('view'));
   else if (h === 'sound') TOOLSET.sound($('view'), bucket('data'), save);
@@ -284,5 +346,5 @@ SYNC.start(() => S, () => {
   const f = document.activeElement;
   if (f && /^(TEXTAREA|INPUT)$/.test(f.tagName) && !/^(checkbox|radio)$/.test(f.type)) nav(location.hash.slice(1) || 'home');
   else { const y = scrollY; render(); scrollTo(0, y); }
-});
+}, summary);
 })();
