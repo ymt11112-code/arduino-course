@@ -104,11 +104,102 @@ function blink() {
   <p class="src">你的排數不必和圖一樣，「哪些腳在同一排」一樣就好；電線顏色也可以隨意。中間凹槽另一邊的 f～j 是另外一組，紅藍長條這一課用不到。</p>`;
 }
 
+
+/* 接好之後的總覽：零件在上下兩邊，Arduino 要用到的孔在中間一條，線按顏色與號碼連起來 */
+function overview(wiring, wires) {
+  const W = 940, BH = 70, S = 48, LG = 13, PAD = 6;
+  let TG = 92;
+  const color = pin => (wires.find(w => w.pin === pin) || {}).color || '#555';
+  const numOf = pin => (wires.find(w => w.pin === pin) || {}).n || '';
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const short = t => {
+    if (/^[A-Za-z0-9 /]+(\([A-Za-z0-9]+\))?$/.test(t)) return t;
+    const m = t.match(/^(.*?)[（(](.*)[）)]\s*$/);
+    if (!m) return t;
+    const out = m[1].trim(), inn = m[2].trim();
+    if (/^[＋－+−-]$/.test(inn)) return out + inn;
+    if (inn.length <= 3) return inn;
+    return out || inn;
+  };
+  // 零件方塊
+  const mk = () => wiring.map(w => {
+    const terms = w.rows.map(([pin, term, res]) => ({ pin, label: short(term), res }));
+    return { name: w.c.replace(/（.*）/, m => m), terms, w: Math.max(terms.length * TG + 2 * PAD, w.c.length * 15 + 28) };
+  });
+  let blocks = mk();
+  if (blocks.reduce((a, b) => a + b.w + 16, 0) > 1600) { TG = 78; blocks = mk(); }
+  const total = blocks.reduce((a, b) => a + b.w + 16, 0) - 16;
+  let rowMax = Math.max(W - 40, 0), rows;
+  if (total > rowMax) rowMax = Math.ceil(total / 2) + 90;
+  for (;;) {
+    rows = [[]]; let x = 0;
+    blocks.forEach(b => { if (x && x + b.w > rowMax) { rows.push([]); x = 0; } rows[rows.length - 1].push(b); x += b.w + 16; });
+    if (rows.length <= 2 || rowMax > 1800) break;
+    rowMax += 100;
+  }
+  const rw = r => r.reduce((a, b) => a + b.w + 16, 0) - 16;
+  let canvasW = Math.max(580, ...rows.map(rw)) + 60;
+  rows.forEach((r, ri) => { let x = (canvasW - rw(r)) / 2; r.forEach(b => { b.x = x; b.row = ri; x += b.w + 16; b.terms.forEach((t, i) => { t.x = b.x + PAD + TG * (i + 0.5); t.row = ri; }); }); });
+  const allTerms = blocks.flatMap(b => b.terms);
+  // 板子上的孔：依「接的零件在左邊還是右邊」排序，線比較不會交叉
+  const pins = [...new Set(allTerms.map(t => t.pin))];
+  const mean = p => { const a = allTerms.filter(t => t.pin === p); return a.reduce((s, t) => s + t.x, 0) / a.length; };
+  pins.sort((a, b) => mean(a) - mean(b));
+  canvasW = Math.max(canvasW, pins.length * 78 + 80);
+  const sp = Math.min(92, (canvasW - 80) / pins.length);
+  const px = {}; pins.forEach((p, i) => { px[p] = canvasW / 2 + (i - (pins.length - 1) / 2) * sp; });
+  const lanesTop = pins.filter(p => allTerms.some(t => t.pin === p && t.row === 0));
+  const lanesBot = pins.filter(p => allTerms.some(t => t.pin === p && t.row === 1));
+  const y0 = 8, yb1 = y0 + BH, laneTop0 = yb1 + S + 6, barTop = laneTop0 + lanesTop.length * LG + 12, BARH = 54;
+  const laneBot0 = barTop + BARH + 12, yt2 = rows[1] ? laneBot0 + lanesBot.length * LG + 12 + S : 0;
+  const H = rows[1] ? yt2 + BH + 10 : barTop + BARH + 12;
+  const halo = d => '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+  let o = '<rect x="0" y="0" width="' + canvasW + '" height="' + H + '" rx="14" fill="#f4f9f7"/>';
+  // 板子條
+  const bx0 = Math.min(...Object.values(px)) - 84, bx1 = Math.max(...Object.values(px)) + 46;
+  o += '<rect x="' + bx0 + '" y="' + barTop + '" width="' + (bx1 - bx0) + '" height="' + BARH + '" rx="10" fill="#14618f"/><text x="' + (bx0 + 12) + '" y="' + (barTop + BARH / 2 + 5) + '" font-size="12" font-weight="700" fill="#cfe8f5">Arduino</text>';
+  // 線
+  const wireD = (t, p, side) => {
+    const ly = side === 0 ? laneTop0 + lanesTop.indexOf(t.pin) * LG : laneBot0 + lanesBot.indexOf(t.pin) * LG;
+    const ty = side === 0 ? yb1 : yt2, py = side === 0 ? barTop + 11 : barTop + BARH - 11;
+    return 'M' + t.x + ' ' + ty + ' V' + ly + ' H' + px[p] + ' V' + py;
+  };
+  allTerms.forEach(t => { o += halo(wireD(t, t.pin, t.row)); });
+  allTerms.forEach(t => { o += '<path d="' + wireD(t, t.pin, t.row) + '" fill="none" stroke="' + color(t.pin) + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'; });
+  // 電阻符號
+  allTerms.forEach(t => {
+    if (!t.res) return;
+    const cy = t.row === 0 ? yb1 + 22 : yt2 - 22;
+    o += '<rect x="' + (t.x - 7) + '" y="' + (cy - 14) + '" width="14" height="28" rx="6" fill="#e6c99a" stroke="#a88"/><text x="' + (t.x + 11) + '" y="' + (cy + 4) + '" font-size="12" font-weight="700" fill="#5a3b00" paint-order="stroke" stroke="#f4f9f7" stroke-width="3">' + esc(t.res) + '</text>';
+  });
+  // 零件方塊
+  blocks.forEach(b => {
+    const top = b.row === 0 ? y0 : yt2;
+    o += '<rect x="' + b.x + '" y="' + top + '" width="' + b.w + '" height="' + BH + '" rx="10" fill="#fff" stroke="#9db3b0" stroke-width="1.5"/>';
+    o += '<text x="' + (b.x + b.w / 2) + '" y="' + (b.row === 0 ? top + 22 : top + BH - 13) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#14302f">' + esc(b.name) + '</text>';
+    b.terms.forEach(t => {
+      const ey = b.row === 0 ? top + BH : top;
+      o += '<text x="' + t.x + '" y="' + (b.row === 0 ? ey - 11 : ey + 19) + '" text-anchor="middle" font-size="12" fill="#334">' + esc(t.label) + '</text><circle cx="' + t.x + '" cy="' + ey + '" r="5.5" fill="' + color(t.pin) + '" stroke="#fff" stroke-width="2"/>';
+    });
+  });
+  // 板子上的孔
+  pins.forEach(p => {
+    const name = p.replace(/^D/, '');
+    o += '<text x="' + px[p] + '" y="' + (barTop + 31) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">' + esc(name) + '</text>';
+    [[0, barTop + 11], [1, barTop + BARH - 11]].forEach(([side, cy]) => {
+      if (!allTerms.some(t => t.pin === p && t.row === side)) return;
+      o += '<circle cx="' + px[p] + '" cy="' + cy + '" r="9" fill="' + color(p) + '" stroke="#fff" stroke-width="2"/><text x="' + px[p] + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">' + numOf(p) + '</text>';
+    });
+  });
+  return '<div class="scroll"><svg class="ovw" style="min-width:' + Math.max(620, Math.round(canvasW * 0.78)) + 'px" viewBox="0 0 ' + canvasW + ' ' + H + '" role="img" aria-label="接好之後的總覽圖：零件、Arduino 的孔與每一條線">' + o + '</svg></div>';
+}
+
 return {
   render(wiring, id) {
     const wires = group(wiring);
     const shared = wires.some(w => w.ends.length > 1);
     return `${id === 'l0' ? '<p><b>照這張圖插就可以：</b></p>' + blink() + '<p><b>板子上的孔在哪裡：</b></p>' : '<p><b>先看板子要插哪幾個孔</b>（圓圈裡的號碼對應下面的說明）：</p>'}
+    ${id === 'l0' ? '' : '<h4>🔭 全部接好之後，大概長這樣</h4><p class="src">簡化示意圖：上下是零件，中間藍條是 Arduino 本課用到的孔。<b>同顏色、同號碼的圓點，是同一條線的兩端</b>，對應下面的步驟。先看整體，再一條一條接。</p>' + overview(wiring, wires)}
     ${photo(wires)}
     <ol class="wires">${wires.map(w => { const [main, list] = sentence(w); return `<li>${num(w)}<div><label class="inline"><input type="checkbox"><span>${main}</span></label>${list}</div></li>`; }).join('')}</ol>
     <p class="src">接好一條就打勾（打勾只是幫你記，重新整理會清掉）。線的顏色是建議，用別的顏色也能動。${shared ? '麵包板長邊的紅、藍長條是整條相通的。' : ''}</p>`;
