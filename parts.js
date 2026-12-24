@@ -4,7 +4,9 @@ const W = 120, H = 80;
 const svg = body => `<svg viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true" focusable="false">${body}</svg>`;
 const metal = '#c9ccd1', dark = '#2a2f33';
 const led = (c, x = 60, long = true) => `<path d="M${x - 12} 40 v-14 a12 12 0 0 1 24 0 v14z" fill="${c}"/><rect x="${x - 14}" y="40" width="28" height="5" rx="1" fill="${c}" opacity=".85"/><line x1="${x - 5}" y1="45" x2="${x - 5}" y2="${long ? 74 : 62}" stroke="${metal}" stroke-width="2.5"/><line x1="${x + 5}" y1="45" x2="${x + 5}" y2="${long ? 62 : 74}" stroke="${metal}" stroke-width="2.5"/>`;
+const resistorAt = (y, body, bands, gap) => `<line x1="8" y1="${y}" x2="112" y2="${y}" stroke="${metal}" stroke-width="2.5"/><rect x="26" y="${y - 10}" width="68" height="20" rx="9" fill="${body}"/>${bands.map(([x, c]) => `<rect x="${x}" y="${y - 10}" width="5" height="20" fill="${c}"/>`).join('')}`;
 const resistor = (b1, b2, b3, b4) => `<line x1="6" y1="40" x2="114" y2="40" stroke="${metal}" stroke-width="3"/><rect x="26" y="28" width="68" height="24" rx="11" fill="#e6c99a"/>${[[38, b1], [48, b2], [58, b3], [80, b4]].map(([x, c]) => `<rect x="${x}" y="28" width="6" height="24" fill="${c}"/>`).join('')}`;
+const T4 = (t, x, y) => `<text x="${x}" y="${y}" font-size="8.5" fill="#555">${t}</text>`;
 const pins = (n, x, y, gap = 8) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * gap}" y="${y}" width="3.4" height="9" fill="#d9b84a"/>`).join('');
 
 const ART = {
@@ -15,8 +17,8 @@ const ART = {
   led: svg(led('#e5483d', 38) + led('#f2c230', 60) + led('#2fa05a', 82)),
   led4: svg(led('#e5483d', 26) + led('#f2c230', 49) + led('#2fa05a', 72) + led('#2a78d6', 95)),
   rgb: svg(`<path d="M46 40 v-14 a14 14 0 0 1 28 0 v14z" fill="#f4f4f4" stroke="#bbb"/><rect x="44" y="40" width="32" height="5" fill="#ddd"/><line x1="49" y1="45" x2="49" y2="66" stroke="${metal}" stroke-width="2.5"/><line x1="56" y1="45" x2="56" y2="62" stroke="${metal}" stroke-width="2.5"/><line x1="64" y1="45" x2="64" y2="76" stroke="${metal}" stroke-width="2.5"/><line x1="71" y1="45" x2="71" y2="62" stroke="${metal}" stroke-width="2.5"/><text x="49" y="76" font-size="7" fill="#d03b3b" text-anchor="middle">R</text><text x="56" y="73" font-size="7" fill="#2fa05a" text-anchor="middle">G</text><text x="71" y="73" font-size="7" fill="#2a78d6" text-anchor="middle">B</text>`),
-  res: svg(resistor('#d03b3b', '#d03b3b', '#7a4a1e', '#d4af37')),
-  rset: svg(resistor('#7a4a1e', '#111', '#d03b3b', '#d4af37')),
+  res: svg(resistorAt(24, '#e6c99a', [[38, '#d03b3b'], [48, '#d03b3b'], [58, '#7a4a1e'], [80, '#d4af37']]) + resistorAt(60, '#8fb8e8', [[36, '#d03b3b'], [45, '#d03b3b'], [54, '#111'], [63, '#111'], [82, '#7a4a1e']])),
+  rset: svg(resistorAt(24, '#e6c99a', [[38, '#7a4a1e'], [48, '#111'], [58, '#d03b3b'], [80, '#d4af37']]) + resistorAt(60, '#8fb8e8', [[36, '#7a4a1e'], [45, '#111'], [54, '#111'], [63, '#7a4a1e'], [82, '#7a4a1e']])),
   btn: svg(`<rect x="34" y="14" width="52" height="52" rx="5" fill="#2b2f33"/><circle cx="60" cy="40" r="15" fill="#555" stroke="#888" stroke-width="2"/>${[[34, 20], [34, 56], [86, 20], [86, 56]].map(([x, y]) => `<rect x="${x < 60 ? x - 9 : x}" y="${y - 2}" width="9" height="4" fill="${metal}"/>`).join('')}`),
   buzz: svg(`<ellipse cx="60" cy="32" rx="30" ry="16" fill="#1c1c1c"/><rect x="30" y="32" width="60" height="22" fill="#1c1c1c"/><ellipse cx="60" cy="54" rx="30" ry="9" fill="#1c1c1c"/><ellipse cx="60" cy="32" rx="30" ry="12" fill="#333"/><circle cx="60" cy="32" r="4" fill="#111"/><line x1="48" y1="62" x2="48" y2="76" stroke="${metal}" stroke-width="2.5"/><line x1="72" y1="62" x2="72" y2="72" stroke="${metal}" stroke-width="2.5"/><text x="39" y="40" font-size="10" fill="#bbb">+</text>`),
   pot: svg(`<rect x="28" y="30" width="64" height="30" rx="3" fill="#2a6fd0"/><circle cx="60" cy="26" r="13" fill="#e8e8e8" stroke="#999"/><line x1="60" y1="26" x2="66" y2="18" stroke="#555" stroke-width="3"/>${[44, 60, 76].map(x => `<line x1="${x}" y1="60" x2="${x}" y2="76" stroke="${metal}" stroke-width="2.5"/>`).join('')}`),
@@ -53,7 +55,7 @@ const TIP = {
   led: '透明的小圓頂燈泡，有兩支腳。<b>長腳是＋，短腳是－</b>。',
   led4: '同上，挑紅、黃、綠、藍各一顆。<b>長腳是＋</b>。',
   rgb: '圓頂燈泡，但有 <b>4 支腳</b>，其中一支特別長（共用腳）。',
-  res: '小小的米色圓柱，身上有彩色環。看色環認阻值（見下）。',
+  res: '小小的圓柱，身上有彩色環。<b>米色（四環）和藍色（五環）都是電阻</b>，顏色不同但用法一樣；看色環認阻值（見下）。',
   rset: '同上，各種阻值都要，用色環分辨。',
   btn: '黑色小方塊，頂端有一顆圓形按鍵，<b>四支腳</b>。',
   buzz: '黑色圓柱，頂面有一個小孔。<b>無源</b>的底部看得到電路板；通電會「喀」一聲的是有源，要換。',
@@ -90,7 +92,7 @@ const QTY = {
   l3: { uno: '1 塊', bread: '1 塊', wires: '約 10 條', rgb: '1 顆', res: '3 顆 220Ω', pot: '1 顆', btn: '1 顆' }
 };
 
-const RES_TIP = '<details class="coloring"><summary>電阻怎麼看色環？</summary><div class="tbl"><table><tr><th>阻值</th><th>四環（較常見）</th><th>五環</th></tr><tr><td>220Ω</td><td>紅 紅 棕 金</td><td>紅 紅 黑 黑 棕</td></tr><tr><td>1kΩ</td><td>棕 黑 紅 金</td><td>棕 黑 黑 棕 棕</td></tr><tr><td>10kΩ</td><td>棕 黑 橙 金</td><td>棕 黑 黑 紅 棕</td></tr></table></div><p class="src">金色那一環在最右邊。看不清楚就用三用電表量；實在分不出來，先把 220Ω 找出來分開放。</p></details>';
+const RES_TIP = '<details class="coloring" open><summary>電阻怎麼看色環？（藍色五環也是同一個 220Ω）</summary><p>電阻的顏色只是製作方式不同：<b>米色多半是四環，藍色多半是五環</b>，只要色環顯示的阻值一樣，用起來就完全一樣。你的藍色「紅 紅 黑 黑 棕」＝ <b>220Ω</b>。</p><div class="tbl"><table><tr><th>阻值</th><th>四環（較常見）</th><th>五環</th></tr><tr><td>220Ω</td><td>紅 紅 棕 金</td><td>紅 紅 黑 黑 棕</td></tr><tr><td>1kΩ</td><td>棕 黑 紅 金</td><td>棕 黑 黑 棕 棕</td></tr><tr><td>10kΩ</td><td>棕 黑 橙 金</td><td>棕 黑 黑 紅 棕</td></tr></table></div><p><b>五環怎麼念：</b>前三環是數字（紅2、紅2、黑0 → 220），第四環是「後面補幾個 0」（黑＝補 0 個），最後一環（棕）只代表準確度，不用理它。所以紅紅黑黑棕 ＝ 220 × 1 ＝ 220Ω。</p><p><b>從哪頭開始念：</b>最後那一環（金色或棕色）離其他環比較遠，把它放在右邊，再由左往右念。</p><p class="src">看不清楚就用三用電表量；實在分不出來，先把 220Ω 找出來分開放。</p></details>';
 
 return {
   render(ids, lessonId, partName, has, noteOf) {
