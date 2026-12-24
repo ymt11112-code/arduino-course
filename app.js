@@ -12,6 +12,7 @@ const save = () => { S.updated = Date.now(); store(); SYNC.push(); };
 const bucket = k => (S[k][S.mode] = S[k][S.mode] || {});
 const partName = id => (PARTS.find(p => p[0] === id) || [id, id])[1];
 // 沒有手動勾選過時，以照片盤點結果為預設
+const partNote = id => { const p = PARTS.find(x => x[0] === id) || []; return { status: has(id) ? 'yes' : p[2] === 'no' ? 'no' : 'check', text: p[3] || '' }; };
 const has = id => S.parts[id] !== undefined ? S.parts[id] : (PARTS.find(p => p[0] === id) || [])[2] === 'yes';
 
 const ICON = { home: '🏠', board: '🧭', l0: '💡', l1: '🚦', l2: '⏱️', l3: '🌈', l4: '📡', l5: '🌡️', l6: '🗑️', l7: '📺', l8: '🔑', l9: '🔊', e1: '🦇', e2: '🔬', c1: '🏆',
@@ -123,7 +124,7 @@ function lessonPage(base) {
   <div class="jumps" aria-label="跳到本課段落">${jumps.map((t, n) => `<button type="button" data-jump="s${n + 1}">${n + 1} ${t}</button>`).join('')}</div>
   ${l.theme ? chooser() : ''}
   ${l.id === 'l0' ? '<p class="note">🧭 第一次玩板子嗎？先花幾分鐘<a href="#board">認識板子</a>。</p>' : ''}
-  ${head(1, '先把器材找齊')}<p class="src">有 ✓ 的是器材盤點裡你已經有的。</p><ul class="chips">${l.parts.map(p => `<li${has(p) ? ' class="have"' : ''}>${partName(p)}</li>`).join('')}</ul>
+  ${head(1, '先把器材找齊')}<p class="src">對照下面的圖，把這一課要用的東西從器材袋裡拿出來。有 ✓ 的是器材盤點裡你已經有的。</p>${PARTVIEW.render(l.parts, l.id, partName, has, partNote)}
   ${l.libs ? `<p><b>還要在 Arduino IDE 安裝這些函式庫：</b></p><ul>${li(l.libs)}</ul>` : ''}
   ${head(2, '先搞懂這幾件事')}${l.concepts.map(([t, d], n) => `<div class="card" id="con-${l.id}-${n + 1}"><b>${t}</b>${d.startsWith('<p') ? d : `<p>${d}</p>`}</div>`).join('')}
   ${l.derive ? `<p><b>一步步推導：</b>先自己想，再點開對照。</p>${l.derive.map(([t, d], n) => `<details><summary>${n + 1}. ${t}</summary><p>${d}</p></details>`).join('')}` : ''}

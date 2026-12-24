@@ -117,3 +117,12 @@ b.pin{display:inline-block;border:2px solid var(--brand);border-radius:6px;paddi
 @media (max-width:999px){.viewer{display:block}.viewer .side{margin:0 0 10px}.viewer pre .tip{margin:4px 0 8px;position:sticky;left:0;max-width:min(520px,78vw)}}
 
 .card.flash{animation:flash 2.4s ease-out}@keyframes flash{0%,40%{box-shadow:0 0 0 4px #ffc53d}100%{box-shadow:var(--shadow,none)}}.card .review{margin:8px 0}.card .review small{color:var(--mute)}
+
+.pvlist{list-style:none;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pv{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px;box-shadow:var(--shadow,none)}
+.pv.have{border-color:var(--brand)}
+.pv .pic{flex:none;width:96px;height:72px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center}.pv svg{width:92px;height:68px}
+.pv .txt{min-width:0}.pv .txt>b{display:block;font-size:15px}.pv.have .txt>b::before{content:"✓ ";color:var(--ok)}
+.pv p{margin:3px 0;font-size:13.5px;line-height:1.5}.pv .qty{display:inline-block;margin:3px 0;padding:1px 9px;border-radius:999px;background:#ffe9a8;color:#5a4300;font-size:13px;font-weight:700}
+.pv .chk{color:#8a5a00}
+details.coloring{margin:8px 0}
