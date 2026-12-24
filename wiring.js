@@ -320,7 +320,7 @@ function breadboard(wiring, wires) {
     }
   });
 
-  const cols = Math.max(next, 12);
+  const cols = Math.max(30, next - 1), tooWide = next - 1 > 30;
   const boardW = cols * P + 40, canvasW = Math.max(boardW + X0 - 30, 620);
   // 整理腳位 / 軌道
   const railPins = ['5V', 'GND'];
@@ -331,37 +331,47 @@ function breadboard(wiring, wires) {
   const LG = 13, laneY0 = RAIL.GND + 34, barTop = laneY0 + order.length * LG + 16, BARH = 40, H = barTop + BARH + 14;
   const sp = Math.min(70, (canvasW - 160) / order.length), px = {};
   order.forEach((p, i) => { px[p] = 90 + sp * i + sp / 2; });
-  const feederX = { '5V': X0 - 22, GND: X0 - 10 };
+  // 軌道：25 個孔、每 5 個一組，位置和上面 1～30 排不對齊（和實體麵包板一樣）
+  const RG = 12, rSpan = 24 * P + 4 * RG, rx0 = (colX(1) + colX(cols)) / 2 - rSpan / 2;
+  const railX = i => rx0 + i * P + Math.floor(i / 5) * RG;
+  const usedR = new Set([0, 1]);
+  const feederX = { '5V': railX(0), GND: railX(1) };
+  const railIdx = new Map(), BEND = [308, 314, 320];
+  taps.filter(t => railPins.includes(t.pin)).forEach(t => {
+    let best = -1, bd = 1e9;
+    for (let i = 0; i < 25; i++) if (!usedR.has(i) && Math.abs(railX(i) - colX(t.col)) < bd) { bd = Math.abs(railX(i) - colX(t.col)); best = i; }
+    usedR.add(best); railIdx.set(t, best);
+  });
   let o = `<rect x="0" y="0" width="${canvasW}" height="${H}" rx="14" fill="#fff"/>`;
   o += `<rect x="30" y="52" width="${boardW}" height="${RAIL.GND + 24 - 52}" rx="12" fill="#f3f1ea" stroke="#b9b4a6" stroke-width="2"/><rect x="32" y="${(RY.f + RY.e) / 2 - 12}" width="${boardW - 4}" height="24" fill="#e2ded2"/>`;
   for (let c = 1; c <= cols; c++) {
     Object.keys(RY).forEach(r => { o += `<rect x="${colX(c) - 4}" y="${RY[r] - 4}" width="8" height="8" rx="2" fill="#4a4a4a"/>`; });
-    if (c % 5 === 0 || c === 1) o += `<text x="${colX(c)}" y="${RY.a + 20}" text-anchor="middle" font-size="11" fill="#555">${c}</text>`;
+    o += `<text x="${colX(c)}" y="${(RY.f + RY.e) / 2 + 3.5}" text-anchor="middle" font-size="10" fill="#777">${c}</text>`;
   }
-  Object.entries(RAIL).forEach(([k, y]) => { for (let c = 1; c <= cols; c++) o += `<rect x="${colX(c) - 4}" y="${y - 4}" width="8" height="8" rx="2" fill="#4a4a4a"/>`; });
-  o += `<line x1="${X0 - 18}" y1="${RAIL['5V'] - 12}" x2="${colX(cols) + 12}" y2="${RAIL['5V'] - 12}" stroke="#e53935" stroke-width="2.5"/><line x1="${X0 - 18}" y1="${RAIL.GND + 12}" x2="${colX(cols) + 12}" y2="${RAIL.GND + 12}" stroke="#1e88e5" stroke-width="2.5"/><text x="36" y="${RAIL['5V'] + 4}" font-size="11" fill="#e53935" font-weight="700">＋</text><text x="36" y="${RAIL.GND + 4}" font-size="11" fill="#1e88e5" font-weight="700">－</text>`;
+  Object.entries(RAIL).forEach(([k, y]) => { for (let i = 0; i < 25; i++) o += `<rect x="${railX(i) - 4}" y="${y - 4}" width="8" height="8" rx="2" fill="#4a4a4a"/>`; });
+  o += `<line x1="${rx0 - 14}" y1="${RAIL['5V'] - 12}" x2="${rx0 + rSpan + 14}" y2="${RAIL['5V'] - 12}" stroke="#e53935" stroke-width="2.5"/><line x1="${rx0 - 14}" y1="${RAIL.GND + 12}" x2="${rx0 + rSpan + 14}" y2="${RAIL.GND + 12}" stroke="#1e88e5" stroke-width="2.5"/><text x="${rx0 - 24}" y="${RAIL['5V'] + 4}" font-size="11" fill="#e53935" font-weight="700">＋</text><text x="${rx0 - 24}" y="${RAIL.GND + 4}" font-size="11" fill="#1e88e5" font-weight="700">－</text>`;
   Object.entries(RY).forEach(([k, y]) => { o += `<text x="44" y="${y + 4}" text-anchor="middle" font-size="11" fill="#666">${k}</text>`; });
   o += bodies + resSvg + labels;
   // Arduino 條
   const bx0 = 70, bx1 = canvasW - 30;
   o += `<rect x="${bx0}" y="${barTop}" width="${bx1 - bx0}" height="${BARH}" rx="10" fill="#14618f"/><text x="${bx1 - 10}" y="${barTop + BARH - 8}" text-anchor="end" font-size="12" font-weight="700" fill="#cfe8f5">Arduino</text>`;
-  const halo = d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const halo = d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
   const line = (d, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
   const badge = (x, y, p) => `<circle cx="${x}" cy="${y}" r="9" fill="${colorOf(p)}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${numOf(p)}</text>`;
   let wd = '', wb = '';
   taps.forEach(t => {
     const x = colX(t.col), y0 = RY.a;
     let d;
-    if (railPins.includes(t.pin)) d = `M${x} ${y0} V${RAIL[t.pin]}`;
+    if (railPins.includes(t.pin)) { const rx = railX(railIdx.get(t)), yb = BEND[(t.col) % 3]; d = `M${x} ${y0} V${yb} H${rx} V${RAIL[t.pin]}`; t.rx = rx; }
     else d = `M${x} ${y0} V${laneY0 + order.indexOf(t.pin) * LG} H${px[t.pin]} V${barTop + 12}`;
-    wd += halo(d) ; wb += line(d, colorOf(t.pin));
+    wd += halo(d); wb += line(d, colorOf(t.pin));
   });
   railPins.filter(usesRail).forEach(p => {                  // Arduino 的 5V / GND → 軌道
     const d = `M${feederX[p]} ${RAIL[p]} V${laneY0 + order.indexOf(p) * LG} H${px[p]} V${barTop + 12}`;
     wd += halo(d); wb += line(d, colorOf(p));
   });
   o += wd + wb;
-  taps.forEach(t => { o += railPins.includes(t.pin) ? badge(colX(t.col), RAIL[t.pin], t.pin) : badge(colX(t.col), RY.a, t.pin); });
+  taps.forEach(t => { o += railPins.includes(t.pin) ? badge(t.rx, RAIL[t.pin], t.pin) + badge(colX(t.col), RY.a, t.pin) : badge(colX(t.col), RY.a, t.pin); });
   railPins.filter(usesRail).forEach(p => { o += badge(feederX[p], RAIL[p], p); });
   order.forEach(p => { o += badge(px[p], barTop + 12, p) + `<text x="${px[p]}" y="${barTop + 33}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${esc(p.replace(/^D/, ''))}</text>`; });
 
@@ -371,13 +381,13 @@ function breadboard(wiring, wires) {
     const hs = taps.filter(t => t.pin === p).map(t => (railPins.includes(p) ? (p === '5V' ? '紅色（＋）長條' : '藍色（－）長條') : `a${t.col}`));
     if (railPins.includes(p)) {
       const cs = taps.filter(t => t.pin === p).map(t => `a${t.col}`);
-      wireHow.push(`<li>${'<span class="wnum" style="background:' + colorOf(p) + '">' + numOf(p) + '</span>'} <b>${nameOf(p)}線：</b>Arduino 的 <b>${p}</b> → 麵包板<b>${p === '5V' ? '紅色（＋）' : '藍色（－）'}長條</b>左端。再用短線，把 <b>${cs.join('、')}</b> 各接到同一條長條上。</li>`);
+      wireHow.push(`<li>${'<span class="wnum" style="background:' + colorOf(p) + '">' + numOf(p) + '</span>'} <span><b>${nameOf(p)}線：</b>Arduino 的 <b>${p}</b> → 麵包板<b>${p === '5V' ? '紅色（＋）' : '藍色（－）'}長條</b>最左邊的孔。再用短線，把 <b>${cs.join('、')}</b> 各接到同一條長條上<b>任何一個空孔</b>（長條整條相通，孔不用和上面的數字對齊）。</span></li>`);
     } else {
-      wireHow.push(`<li>${'<span class="wnum" style="background:' + colorOf(p) + '">' + numOf(p) + '</span>'} <b>${nameOf(p)}線：</b>Arduino 的 <b>${p.replace(/^D/, '')}</b> → 麵包板 <b>${hs.join('、')}</b>。</li>`);
+      wireHow.push(`<li>${'<span class="wnum" style="background:' + colorOf(p) + '">' + numOf(p) + '</span>'} <span><b>${nameOf(p)}線：</b>Arduino 的 <b>${p.replace(/^D/, '')}</b> → 麵包板 <b>${hs.join('、')}</b>。</span></li>`);
     }
   });
   const svg = `<div class="scroll"><svg class="bb" style="min-width:${Math.max(620, Math.round(canvasW * 0.78))}px" viewBox="0 0 ${canvasW} ${H}" role="img" aria-label="麵包板接法：零件插的位置與每條線">${o}</svg></div>`;
-  return svg + `<p class="src">擺法：麵包板數字 1 在左邊、字母 a 在最下面，Arduino 放在麵包板下方。同一直排（同一個數字）的 5 個孔是通的。</p><h4>插孔對照表</h4><ol class="howto">${how.join('')}</ol><h4>線要插哪裡</h4><ol class="howto wh">${wireHow.join('')}</ol>`;
+  return svg + `<p class="src">擺法：麵包板數字 1 在左邊、字母 a 在最下面，Arduino 放在麵包板下方。同一直排（同一個數字）的 5 個孔是通的。下方紅、藍長條每條 25 個孔（5 個一組），整條都相通，<b>孔位和上面的 1～30 排不是一一對齊</b>，短線接到長條上任何一個空孔就行，圖上只是示意。${tooWide ? '<br><b>⚠ 這一課零件比較多，超過 30 排，需要再加一塊麵包板並排，或把零件分兩塊板子擺。</b>' : ''}</p><h4>插孔對照表</h4><ol class="howto">${how.join('')}</ol><h4>線要插哪裡</h4><ol class="howto wh">${wireHow.join('')}</ol>`;
 }
 
 return {
