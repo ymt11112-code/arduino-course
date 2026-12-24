@@ -134,3 +134,5 @@ figure.dg{margin:10px 0;background:var(--soft);border-radius:12px;padding:8px 10
 .chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:10px 0}.chain span{flex:1 1 90px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}.chain b{display:block}.chain small{display:block;color:var(--mute);font-size:12.5px}.chain i{align-self:center;font-style:normal;font-weight:700;color:var(--brand)}
 
 svg.ovw{width:100%;min-width:620px;display:block}
+
+svg.bb{width:100%;display:block;background:#fff;border:1px solid var(--line);border-radius:14px}ol.howto.wh li{display:flex;gap:8px;align-items:flex-start}ol.howto.wh .wnum{width:24px;height:24px;font-size:13px}

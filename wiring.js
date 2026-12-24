@@ -194,12 +194,199 @@ function overview(wiring, wires) {
   return '<div class="scroll"><svg class="ovw" style="min-width:' + Math.max(620, Math.round(canvasW * 0.78)) + 'px" viewBox="0 0 ' + canvasW + ' ' + H + '" role="img" aria-label="接好之後的總覽圖：零件、Arduino 的孔與每一條線">' + o + '</svg></div>';
 }
 
+/* 麵包板接法：零件插在麵包板上，a 排在最下面，Arduino 在最下方。每個零件自動排欄位並產生插孔對照表 */
+function breadboard(wiring, wires) {
+  if (wiring.some(w => /電晶體/.test(w.c))) return '';
+  const P = 26, X0 = 64;
+  const RY = { j: 74, i: 96, h: 118, g: 140, f: 162, e: 204, d: 226, c: 248, b: 270, a: 292 };
+  const RAIL = { '5V': 332, GND: 354 };
+  const colX = c => X0 + (c - 1) * P;
+  const colorOf = pin => (wires.find(w => w.pin === pin) || {}).color || '#555';
+  const numOf = pin => (wires.find(w => w.pin === pin) || {}).n || '';
+  const nameOf = pin => (wires.find(w => w.pin === pin) || {}).name || '';
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const hole = (c, r) => [colX(c), RY[r]];
+  let next = 3, bodies = '', labels = '', resSvg = '', how = [];
+  const taps = [];                                 // 要接線的孔 {col, pin}
+  const tap = (col, pin) => taps.push({ col, pin });
+  const ledColor = n => /紅/.test(n) ? '#e53935' : /黃/.test(n) ? '#f9a825' : /綠/.test(n) ? '#43a047' : /藍/.test(n) ? '#1e88e5' : /白/.test(n) ? '#eceff1' : '#e53935';
+  const label = (x, y, t, o = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="700" fill="#14302f" paint-order="stroke" stroke="#f3f1ea" stroke-width="4" ${o}>${esc(t)}</text>`;
+  const leg = (c, r1, y1) => `<line x1="${colX(c)}" y1="${y1}" x2="${colX(c)}" y2="${RY[r1]}" stroke="#9a9a9a" stroke-width="3"/>`;
+  const resistor = (c1, c2, row, res) => {
+    const x1 = colX(c1), x2 = colX(c2), y = RY[row], mid = (x1 + x2) / 2, w = Math.min(60, Math.abs(x2 - x1) - 14);
+    let s = `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#9a9a9a" stroke-width="3"/><rect x="${mid - w / 2}" y="${y - 9}" width="${w}" height="18" rx="8" fill="#7fc4e8" stroke="#3b7fa6"/>`;
+    [0.22, 0.36, 0.5, 0.64].forEach((f, i) => { s += `<rect x="${mid - w / 2 + w * f}" y="${y - 9}" width="4" height="18" fill="${i < 2 ? '#d32f2f' : '#111'}"/>`; });
+    s += `<text x="${mid}" y="${row === 'b' ? y + 25 : y - 13}" text-anchor="middle" font-size="11" font-weight="700" fill="#14302f" paint-order="stroke" stroke="#f3f1ea" stroke-width="3">${esc(res)}</text>`;
+    return s;
+  };
+  const place = (n) => { const c = next; next += n + 1; return c; };
+
+  const rowsOf = w => w.rows.map(([pin, term, res]) => ({ pin, term, res }));
+  const isLong = t => /長腳|＋|最長/.test(t), isShort = t => /短腳|－/.test(t);
+
+  wiring.forEach(w => {
+    const rs = rowsOf(w), name = w.c;
+    if (/光敏電阻分壓/.test(name)) {                       // 光敏電阻 + 10kΩ
+      const x = place(6);
+      bodies += leg(x, 'e', RY.f - 14) + leg(x + 2, 'e', RY.f - 14) + `<circle cx="${(colX(x) + colX(x + 2)) / 2}" cy="${RY.g}" r="19" fill="#b58a52" stroke="#8a6535"/><path d="M${colX(x) + 6} ${RY.g - 6} h${2 * P - 12} M${colX(x) + 6} ${RY.g} h${2 * P - 12} M${colX(x) + 6} ${RY.g + 6} h${2 * P - 12}" stroke="#6b4a22" stroke-width="2"/>`;
+      resSvg += resistor(x + 2, x + 5, 'c', '10kΩ');
+      labels += label((colX(x) + colX(x + 2)) / 2, RY.i - 4, '光敏電阻');
+      tap(x, '5V'); tap(x + 2, 'A0'); tap(x + 5, 'GND');
+      how.push(`<li><b>光敏電阻：</b>兩腳插 <b>e${x}</b>、<b>e${x + 2}</b>（沒有方向）。<b>10kΩ 電阻：</b>插 <b>c${x + 2}</b> 和 <b>c${x + 5}</b>。第 ${x + 2} 排就是「分壓點」，接 A0。</li>`);
+    } else if (/RGB/.test(name)) {                          // 4 腳：紅、共用長腳、綠、藍
+      const x = place(10) + 3;                              // 左邊要留 3 排給紅色電阻
+      const R = rs.find(r => /紅/.test(r.term)), G = rs.find(r => /綠/.test(r.term)), B = rs.find(r => /藍/.test(r.term)), C = rs.find(r => /最長|共/.test(r.term));
+      next = x + 8;
+      const cols = [x, x + 1, x + 2, x + 3];
+      bodies += cols.map(c => leg(c, 'e', RY.f - 20)).join('') + `<path d="M${colX(x) - 10} ${RY.f - 20} v-28 a${(3 * P + 20) / 2} 26 0 0 1 ${3 * P + 20} 0 v28z" fill="#f4f4f4" stroke="#bbb"/>`;
+      labels += label((colX(x) + colX(x + 3)) / 2, RY.i - 14, 'RGB LED');
+      [['紅', x], ['共用長腳', x + 1], ['綠', x + 2], ['藍', x + 3]].forEach(([t, c]) => { labels += `<text x="${colX(c)}" y="${RY.f - 4}" text-anchor="middle" font-size="10" fill="#444">${t === '共用長腳' ? '長' : t}</text>`; });
+      resSvg += resistor(x, x - 3, 'c', R.res) + resistor(x + 2, x + 5, 'c', G.res) + resistor(x + 3, x + 6, 'b', B.res);
+      tap(x - 3, R.pin); tap(x + 5, G.pin); tap(x + 6, B.pin); tap(x + 1, C.pin);
+      how.push(`<li><b>RGB LED：</b>4 隻腳插 <b>e${x}～e${x + 3}</b>（由左到右：紅、最長腳、綠、藍）。三顆 ${R.res} 電阻：紅腳 <b>c${x}</b>→<b>c${x - 3}</b>、綠腳 <b>c${x + 2}</b>→<b>c${x + 5}</b>、藍腳 <b>b${x + 3}</b>→<b>b${x + 6}</b>。最長腳（第 ${x + 1} 排）接 GND。</li>`);
+      next = x + 8;
+    } else if (/燈|LED/.test(name)) {                       // 一般 LED，可能串電阻
+      const longs = rs.filter(r => isLong(r.term)), shorts = rs.filter(r => isShort(r.term));
+      const nres = longs.filter(r => r.res).length;
+      const s = place(5 + (nres > 1 ? 1 : 0)), l = s + 2, cx = (colX(s) + colX(l)) / 2, col = ledColor(name);
+      bodies += leg(s, 'e', RY.f - 18) + leg(l, 'e', RY.f - 18) + `<path d="M${cx - 22} ${RY.f - 18} v-26 a22 22 0 0 1 44 0 v26z" fill="${col}" stroke="#999"/><rect x="${cx - 26}" y="${RY.f - 20}" width="52" height="8" rx="3" fill="${col}" stroke="#999"/>`;
+      labels += label(cx, RY.i - 22, name.replace(/（.*）/, ''));
+      labels += `<text x="${colX(s)}" y="${RY.f - 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#333">－</text><text x="${colX(l)}" y="${RY.f - 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#333">＋</text>`;
+      let ex = l + 3, k = 0; const rowsR = ['c', 'd', 'b'], exInfo = [];
+      longs.forEach(r => {
+        if (r.res) { const row = rowsR[k++]; resSvg += resistor(l, ex, row, r.res); tap(ex, r.pin); exInfo.push(`${r.res} 電阻插 <b>${row}${l}</b> 和 <b>${row}${ex}</b>`); ex += 1; }
+        else tap(l, r.pin);
+      });
+      shorts.forEach(r => tap(s, r.pin));
+      how.push(`<li><b>${esc(name)}：</b>短腳（－）插 <b>e${s}</b>，長腳（＋）插 <b>e${l}</b>。${exInfo.length ? exInfo.join('；') + '。' : ''}</li>`);
+    } else if (/按鈕\s*1/.test(name)) {                      // 三顆按鈕
+      const gnd = rs.find(r => r.pin === 'GND'), pinsB = rs.filter(r => r !== gnd);
+      pinsB.forEach((r, i) => {
+        const x = place(2);
+        bodies += [x, x + 2].map(c => `<line x1="${colX(c)}" y1="${RY.f}" x2="${colX(c)}" y2="${RY.e}" stroke="#9a9a9a" stroke-width="3"/>`).join('') + `<rect x="${colX(x) - 12}" y="${RY.f - 16}" width="${2 * P + 24}" height="${RY.e - RY.f + 32}" rx="6" fill="#2b2f33"/><circle cx="${(colX(x) + colX(x + 2)) / 2}" cy="${(RY.e + RY.f) / 2}" r="12" fill="#666" stroke="#999" stroke-width="2"/>`;
+        labels += label((colX(x) + colX(x + 2)) / 2, RY.i + 6, `按鈕${i + 1}`);
+        tap(x, r.pin); tap(x + 2, 'GND');
+        how.push(`<li><b>按鈕${i + 1}：</b>跨在中間凹槽上，左邊兩腳插第 <b>${x}</b> 排（e、f），右邊兩腳插第 <b>${x + 2}</b> 排。</li>`);
+      });
+    } else if (/按鈕/.test(name)) {
+      const x = place(2), a = rs[0], b = rs[1];
+      bodies += [x, x + 2].map(c => `<line x1="${colX(c)}" y1="${RY.f}" x2="${colX(c)}" y2="${RY.e}" stroke="#9a9a9a" stroke-width="3"/>`).join('') + `<rect x="${colX(x) - 12}" y="${RY.f - 16}" width="${2 * P + 24}" height="${RY.e - RY.f + 32}" rx="6" fill="#2b2f33"/><circle cx="${(colX(x) + colX(x + 2)) / 2}" cy="${(RY.e + RY.f) / 2}" r="12" fill="#666" stroke="#999" stroke-width="2"/>`;
+      labels += label((colX(x) + colX(x + 2)) / 2, RY.i + 6, '按鈕');
+      tap(x, a.pin); tap(x + 2, b.pin);
+      how.push(`<li><b>按鈕：</b>跨在中間凹槽上，左邊兩腳插第 <b>${x}</b> 排（e、f），右邊兩腳插第 <b>${x + 2}</b> 排。</li>`);
+    } else if (/蜂鳴器/.test(name)) {
+      const x = place(2), plus = rs.find(r => /＋|\+/.test(r.term)), minus = rs.find(r => r !== plus);
+      const cx = (colX(x) + colX(x + 2)) / 2;
+      bodies += leg(x, 'e', RY.g) + leg(x + 2, 'e', RY.g) + `<circle cx="${cx}" cy="${RY.g}" r="26" fill="#1c1c1c"/><circle cx="${cx}" cy="${RY.g}" r="6" fill="#444"/><text x="${colX(x) - 2}" y="${RY.g - 12}" font-size="13" fill="#ddd" font-weight="700">＋</text>`;
+      labels += label(cx, RY.i - 10, '蜂鳴器');
+      tap(x, plus.pin); tap(x + 2, minus.pin);
+      how.push(`<li><b>無源蜂鳴器：</b>＋腳插 <b>e${x}</b>，－腳插 <b>e${x + 2}</b>。</li>`);
+    } else if (/電位器/.test(name)) {
+      const x = place(3);
+      bodies += [x, x + 1, x + 2].map(c => leg(c, 'e', RY.g)).join('') + `<rect x="${colX(x) - 14}" y="${RY.i + 4}" width="${2 * P + 28}" height="${RY.g - RY.i + 14}" rx="4" fill="#2a6fd0"/><circle cx="${colX(x + 1)}" cy="${RY.i + 4}" r="14" fill="#e8e8e8" stroke="#999"/><line x1="${colX(x + 1)}" y1="${RY.i + 4}" x2="${colX(x + 1) + 8}" y2="${RY.i - 6}" stroke="#555" stroke-width="3"/>`;
+      labels += label(colX(x + 1), RY.j - 6, '電位器');
+      rs.forEach((r, i) => tap(x + i, r.pin));
+      how.push(`<li><b>電位器：</b>三隻腳插 <b>e${x}、e${x + 1}、e${x + 2}</b>（左、中、右）。</li>`);
+    } else {                                                // 模組：排針插在麵包板
+      const MOD = [
+        [/HC-SR04/, [['VCC', ['VCC']], ['Trig', ['Trig']], ['Echo', ['Echo']], ['GND', ['GND']]]],
+        [/DHT11/, [['VCC', ['VCC']], ['DATA', ['DATA']], ['GND', ['GND']]]],
+        [/LCD/, [['GND', ['GND']], ['VCC', ['VCC']], ['SDA', ['SDA']], ['SCL', ['SCL']]]],
+        [/紅外線/, [['OUT', ['OUT', 'S /']], ['VCC', ['VCC']], ['GND', ['GND']]]],
+        [/MAX7219/, [['VCC', ['VCC']], ['GND', ['GND']], ['DIN', ['DIN']], ['CS', ['CS']], ['CLK', ['CLK']]]],
+        [/RC522/, [['SDA', ['SDA']], ['SCK', ['SCK']], ['MOSI', ['MOSI']], ['MISO', ['MISO']], ['IRQ', []], ['GND', ['GND']], ['RST', ['RST']], ['3.3V', ['3.3V']]]],
+        [/伺服|SG90/, [['棕', ['棕']], ['紅', ['紅']], ['訊號', ['橘', '黃', '訊號']]]],
+        [/DFPlayer/, [['VCC', ['VCC']], ['RX', ['RX']], ['TX', ['TX']], ['GND', ['GND']]]]
+      ];
+      const spec = (MOD.find(([re]) => re.test(name)) || [])[1];
+      let pinsM = [];
+      if (spec) {
+        const used = new Set();
+        pinsM = spec.map(([lab, keys]) => { const r = rs.find(r => !used.has(r) && keys.some(k => r.term.includes(k))); if (r) used.add(r); return { lab, r }; });
+        if (used.size !== rs.length) pinsM = rs.map(r => ({ lab: r.term.replace(/（.*）/, ''), r }));
+      } else pinsM = rs.map(r => ({ lab: r.term.replace(/（.*）/, ''), r }));
+      const n = pinsM.length, x = place(n + pinsM.filter(p => p.r && p.r.res).length);
+      const x1 = colX(x) - 14, x2 = colX(x + n - 1) + 14;
+      bodies += `<rect x="${x1}" y="${RY.j - 18}" width="${x2 - x1}" height="${RY.f - RY.j + 36}" rx="6" fill="#2a78d6" stroke="#174f91"/>` + pinsM.map((p, i) => leg(x + i, 'e', RY.f + 16)).join('');
+      pinsM.forEach((p, i) => { labels += `<text transform="translate(${colX(x + i) + 4} ${RY.f + 6}) rotate(-90)" font-size="12" font-weight="700" fill="${p.r ? '#fff' : '#9fc0ea'}">${esc(p.lab)}${p.r ? '' : '（空著）'}</text>`; });
+      labels += label((x1 + x2) / 2, RY.j - 26, name.replace(/（.*）/, ''));
+      let ex = x + n; const exInfo = [];
+      pinsM.forEach((p, i) => {
+        if (!p.r) return;
+        if (p.r.res) { resSvg += resistor(x + i, ex, 'c', p.r.res); tap(ex, p.r.pin); exInfo.push(`${p.lab} 腳串 ${p.r.res}：電阻插 c${x + i} 和 c${ex}`); ex++; }
+        else tap(x + i, p.r.pin);
+      });
+      how.push(`<li><b>${esc(name)}：</b>排針插 <b>e${x}～e${x + n - 1}</b>，由左到右：${pinsM.map(p => esc(p.lab)).join('、')}。${exInfo.length ? exInfo.join('；') + '。' : ''}<span class="src">（排針順序以你的模組上印的字為準）</span></li>`);
+    }
+  });
+
+  const cols = Math.max(next, 12);
+  const boardW = cols * P + 40, canvasW = Math.max(boardW + X0 - 30, 620);
+  // 整理腳位 / 軌道
+  const railPins = ['5V', 'GND'];
+  const sigPins = [...new Set(taps.map(t => t.pin).filter(p => !railPins.includes(p)))];
+  const usesRail = p => taps.some(t => t.pin === p);
+  const mean = p => { const a = taps.filter(t => t.pin === p); return a.reduce((s, t) => s + colX(t.col), 0) / a.length; };
+  const order = [...railPins.filter(usesRail), ...sigPins.sort((a, b) => mean(a) - mean(b))];
+  const LG = 13, laneY0 = RAIL.GND + 34, barTop = laneY0 + order.length * LG + 16, BARH = 40, H = barTop + BARH + 14;
+  const sp = Math.min(70, (canvasW - 160) / order.length), px = {};
+  order.forEach((p, i) => { px[p] = 90 + sp * i + sp / 2; });
+  const feederX = { '5V': X0 - 22, GND: X0 - 10 };
+  let o = `<rect x="0" y="0" width="${canvasW}" height="${H}" rx="14" fill="#fff"/>`;
+  o += `<rect x="30" y="52" width="${boardW}" height="${RAIL.GND + 24 - 52}" rx="12" fill="#f3f1ea" stroke="#b9b4a6" stroke-width="2"/><rect x="32" y="${(RY.f + RY.e) / 2 - 12}" width="${boardW - 4}" height="24" fill="#e2ded2"/>`;
+  for (let c = 1; c <= cols; c++) {
+    Object.keys(RY).forEach(r => { o += `<rect x="${colX(c) - 4}" y="${RY[r] - 4}" width="8" height="8" rx="2" fill="#4a4a4a"/>`; });
+    if (c % 5 === 0 || c === 1) o += `<text x="${colX(c)}" y="${RY.a + 20}" text-anchor="middle" font-size="11" fill="#555">${c}</text>`;
+  }
+  Object.entries(RAIL).forEach(([k, y]) => { for (let c = 1; c <= cols; c++) o += `<rect x="${colX(c) - 4}" y="${y - 4}" width="8" height="8" rx="2" fill="#4a4a4a"/>`; });
+  o += `<line x1="${X0 - 18}" y1="${RAIL['5V'] - 12}" x2="${colX(cols) + 12}" y2="${RAIL['5V'] - 12}" stroke="#e53935" stroke-width="2.5"/><line x1="${X0 - 18}" y1="${RAIL.GND + 12}" x2="${colX(cols) + 12}" y2="${RAIL.GND + 12}" stroke="#1e88e5" stroke-width="2.5"/><text x="36" y="${RAIL['5V'] + 4}" font-size="11" fill="#e53935" font-weight="700">＋</text><text x="36" y="${RAIL.GND + 4}" font-size="11" fill="#1e88e5" font-weight="700">－</text>`;
+  Object.entries(RY).forEach(([k, y]) => { o += `<text x="44" y="${y + 4}" text-anchor="middle" font-size="11" fill="#666">${k}</text>`; });
+  o += bodies + resSvg + labels;
+  // Arduino 條
+  const bx0 = 70, bx1 = canvasW - 30;
+  o += `<rect x="${bx0}" y="${barTop}" width="${bx1 - bx0}" height="${BARH}" rx="10" fill="#14618f"/><text x="${bx1 - 10}" y="${barTop + BARH - 8}" text-anchor="end" font-size="12" font-weight="700" fill="#cfe8f5">Arduino</text>`;
+  const halo = d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const line = (d, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const badge = (x, y, p) => `<circle cx="${x}" cy="${y}" r="9" fill="${colorOf(p)}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${numOf(p)}</text>`;
+  let wd = '', wb = '';
+  taps.forEach(t => {
+    const x = colX(t.col), y0 = RY.a;
+    let d;
+    if (railPins.includes(t.pin)) d = `M${x} ${y0} V${RAIL[t.pin]}`;
+    else d = `M${x} ${y0} V${laneY0 + order.indexOf(t.pin) * LG} H${px[t.pin]} V${barTop + 12}`;
+    wd += halo(d) ; wb += line(d, colorOf(t.pin));
+  });
+  railPins.filter(usesRail).forEach(p => {                  // Arduino 的 5V / GND → 軌道
+    const d = `M${feederX[p]} ${RAIL[p]} V${laneY0 + order.indexOf(p) * LG} H${px[p]} V${barTop + 12}`;
+    wd += halo(d); wb += line(d, colorOf(p));
+  });
+  o += wd + wb;
+  taps.forEach(t => { o += railPins.includes(t.pin) ? badge(colX(t.col), RAIL[t.pin], t.pin) : badge(colX(t.col), RY.a, t.pin); });
+  railPins.filter(usesRail).forEach(p => { o += badge(feederX[p], RAIL[p], p); });
+  order.forEach(p => { o += badge(px[p], barTop + 12, p) + `<text x="${px[p]}" y="${barTop + 33}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${esc(p.replace(/^D/, ''))}</text>`; });
+
+  // 線的插孔對照
+  const wireHow = [];
+  order.forEach(p => {
+    const hs = taps.filter(t => t.pin === p).map(t => (railPins.includes(p) ? (p === '5V' ? '紅色（＋）長條' : '藍色（－）長條') : `a${t.col}`));
+    if (railPins.includes(p)) {
+      const cs = taps.filter(t => t.pin === p).map(t => `a${t.col}`);
+      wireHow.push(`<li>${'<span class="wnum" style="background:' + colorOf(p) + '">' + numOf(p) + '</span>'} <b>${nameOf(p)}線：</b>Arduino 的 <b>${p}</b> → 麵包板<b>${p === '5V' ? '紅色（＋）' : '藍色（－）'}長條</b>左端。再用短線，把 <b>${cs.join('、')}</b> 各接到同一條長條上。</li>`);
+    } else {
+      wireHow.push(`<li>${'<span class="wnum" style="background:' + colorOf(p) + '">' + numOf(p) + '</span>'} <b>${nameOf(p)}線：</b>Arduino 的 <b>${p.replace(/^D/, '')}</b> → 麵包板 <b>${hs.join('、')}</b>。</li>`);
+    }
+  });
+  const svg = `<div class="scroll"><svg class="bb" style="min-width:${Math.max(620, Math.round(canvasW * 0.78))}px" viewBox="0 0 ${canvasW} ${H}" role="img" aria-label="麵包板接法：零件插的位置與每條線">${o}</svg></div>`;
+  return svg + `<p class="src">擺法：麵包板數字 1 在左邊、字母 a 在最下面，Arduino 放在麵包板下方。同一直排（同一個數字）的 5 個孔是通的。</p><h4>插孔對照表</h4><ol class="howto">${how.join('')}</ol><h4>線要插哪裡</h4><ol class="howto wh">${wireHow.join('')}</ol>`;
+}
+
 return {
   render(wiring, id) {
     const wires = group(wiring);
     const shared = wires.some(w => w.ends.length > 1);
     return `${id === 'l0' ? '<p><b>照這張圖插就可以：</b></p>' + blink() + '<p><b>板子上的孔在哪裡：</b></p>' : '<p><b>先看板子要插哪幾個孔</b>（圓圈裡的號碼對應下面的說明）：</p>'}
-    ${id === 'l0' ? '' : '<h4>🔭 全部接好之後，大概長這樣</h4><p class="src">簡化示意圖：上下是零件，中間藍條是 Arduino 本課用到的孔。<b>同顏色、同號碼的圓點，是同一條線的兩端</b>，對應下面的步驟。先看整體，再一條一條接。</p>' + overview(wiring, wires)}
+    ${id === 'l0' ? '' : (bb => bb ? '<h4>🍞 放到麵包板上，長這樣</h4><p class="src"><b>同顏色、同號碼的圓點，是同一條線的兩端</b>，號碼和下面的步驟一樣。零件的位置照圖放，每個零件和線插哪個孔，下面的對照表都有寫。</p>' + bb : '')(breadboard(wiring, wires))}
+    ${id === 'l0' ? '' : '<details><summary>🔭 看「簡化的連線總覽」（只看誰接誰，不管麵包板）</summary><p class="src">上下是零件，中間藍條是 Arduino 本課用到的孔。</p>' + overview(wiring, wires) + '</details>'}
     ${photo(wires)}
     <ol class="wires">${wires.map(w => { const [main, list] = sentence(w); return `<li>${num(w)}<div><label class="inline"><input type="checkbox"><span>${main}</span></label>${list}</div></li>`; }).join('')}</ol>
     <p class="src">接好一條就打勾（打勾只是幫你記，重新整理會清掉）。線的顏色是建議，用別的顏色也能動。${shared ? '麵包板長邊的紅、藍長條是整條相通的。' : ''}</p>`;
