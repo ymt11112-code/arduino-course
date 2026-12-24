@@ -27,7 +27,7 @@ function eff(l) {
   const t = THEMES.find(x => x.key === themeKey()) || THEMES[0];
   const o = Object.assign({}, l, { stepsKey: t.key === 'a' ? 'c1' : 'c1' + t.key, theme: t });
   if (t.key !== 'a') Object.assign(o, { title: '總整專題 ' + t.name, goal: t.pain, parts: t.parts, libs: t.libs.length ? t.libs : null, wiring: t.wiring, sketches: t.sketches, steps: t.steps, record: t.record, hours: t.hours,
-    concepts: l.concepts.slice(0, 2).concat([['本主題的物理與技術', t.physics], ['怎樣算解決', t.metric]]),
+    concepts: l.concepts.slice(0, 3).concat([['本主題的物理與技術', t.physics], ['怎樣算解決', t.metric]]),
     explain: [['const ... = ...', '程式開頭的常數就是可調參數，用自己的量測值決定並記錄理由。'], ['LABELS: / DATA:', '固定格式讓序列埠控制台能標名稱、畫曲線。']],
     trouble: [['LCD 沒字', '調背面旋鈕，或把位址 0x27 改 0x3F。'], ['行為和預期不同', '先在序列埠看原始讀值，再檢查門檻是否合理。']],
     challenge: ['把資料貼進試算表做統計圖。', '做第二代並比較前後數據。'], quiz: l.quiz.filter((_, i) => i !== 1) });

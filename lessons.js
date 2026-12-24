@@ -3,7 +3,7 @@
 // quiz: [題目, [正解, 誘答, 誘答, 誘答], 解說]（畫面上選項會自動打亂）
 // 回看連結：to=課次、target=頁面內要捲到的位置（con-課次-第幾張卡、或 code-程式寫法）、from=目前這一課
 const pill = (to, target, text, from) => '<a href="#' + to + '" data-code="' + target + '" data-from="' + from + '">' + text + '<small>第' + to.slice(1) + '課</small></a>';
-const back = (to, target, text, from) => '<a href="#' + to + '" data-code="' + target + '" data-from="' + from + '">' + text + '（回看第' + to.slice(1) + '課）</a>';
+const back = (to, target, text, from) => '<a href="#' + to + '" data-code="' + target + '" data-from="' + from + '">' + (text === '回看' ? '回看第' + to.slice(1) + '課' : /回看/.test(text) ? text : text + '（回看第' + to.slice(1) + '課）') + '</a>';
 window.LESSONS = [
 {
   id: 'l0', stage: '入門', title: '第0課 讓板子動起來', hours: 1.5,
@@ -208,9 +208,36 @@ window.LESSONS = [
   goal: '量測距離並用燈號、嗶聲頻率警示，理解超音波測距原理。',
   parts: ['uno', 'bread', 'wires', 'sr04', 'led', 'res', 'buzz'],
   concepts: [
-    ['超音波測距', 'HC-SR04 發出 40 kHz 聲波，Echo 腳保持 HIGH 的時間＝聲波來回時間。距離 = 音速 × 時間 ÷ 2。'],
-    ['音速', '常溫約 343 m/s = 0.0343 cm/µs，會隨溫度改變（實驗一會自己量）。'],
-    ['量測限制', '約 2～400 cm。太近（盲區）、斜面、布料等吸音材質都會讀錯。']
+    ['🔁 開始前：前面學過的（忘了就點回去看）',
+      `<p>這課把前面的東西組合起來，下面這些不再重教：</p>
+      <p class="review">${pill('l0', 'code-dwrite', 'digitalWrite 亮滅', 'l4')}${pill('l1', 'code-func', '自訂函式', 'l4')}${pill('l1', 'code-if', 'if 判斷', 'l4')}${pill('l1', 'code-tone', 'tone 蜂鳴器', 'l4')}${pill('l2', 'code-float', 'float 小數', 'l4')}${pill('l2', 'code-print', 'Serial 印數字', 'l4')}${pill('l3', 'code-map', 'map 換算範圍', 'l4')}</p>
+      <p class="say">這一課的新東西：① 超音波怎麼測距離　② 怎麼量這麼短的時間　③ 把距離變成燈號和嗶聲</p>`],
+    ['① 超音波怎麼知道距離？（像蝙蝠喊一聲聽回音）',
+      `<p class="say">HC-SR04 對前方「喊一聲」（人耳聽不到的超音波），再等回音。回音越晚回來，物體越遠。</p>
+      <p class="eg">像對山谷大喊「喂～」，過了 2 秒才聽到回音，山就很遠。</p>
+      <p>聲音走的是「去 + 回」兩趟，所以距離要除以 2：</p>
+      <p class="say">距離 ＝ 音速 × 時間 ÷ 2</p>
+      <p>音速在常溫約 343 m/s，換算成 0.0343 cm/µs（每微秒走 0.0343 公分）。例：回音花了 1166 µs，距離 ＝ 1166 × 0.0343 ÷ 2 ≈ 20 cm。</p>
+      <p class="src">音速會隨溫度改變（實驗一你會自己量）。</p>`],
+    ['② 板子怎麼量這麼短的時間？（Trig 與 Echo）',
+      `<p>模組有兩條信號線，分工像對講機：</p>
+      <div class="tbl"><table><tr><th>腳位</th><th>做什麼</th><th>像什麼</th></tr>
+      <tr><td>Trig</td><td>板子送 10 微秒的 HIGH 給它</td><td>按下「喊話」按鈕</td></tr>
+      <tr><td>Echo</td><td>模組收到回音前一直保持 HIGH，收到就變 LOW</td><td>「等待中」的燈號</td></tr></table></div>
+      <p>所以「Echo 維持 HIGH 的時間」就是聲音來回的時間。<code>pulseIn(ECHO, HIGH)</code> 專門做這件事：像碼錶，Echo 變 HIGH 就開始計時，變 LOW 就停，回傳花了幾微秒。（第2課你用過 ${back('l2', 'code-micros', 'micros() 碼錶', 'l4')}，是同樣的想法。）</p>
+      <pre><code>unsigned long us = pulseIn(ECHO, HIGH, 30000);  // 最多等 30 毫秒
+float cm = us * 0.0343 / 2.0;                    // 換成公分</code></pre>
+      <p class="src">30000 是「等太久就放棄」。等不到回音（太遠或被吸收）時 pulseIn 回傳 0，程式要先判斷這種情況。</p>`],
+    ['③ 把距離變成燈號和嗶聲',
+      `<p class="say">先量到一個數字 d，再用 if 判斷它落在哪一段，就能決定亮哪顆燈。</p>
+      <div class="tbl"><table><tr><th>距離 d</th><th>亮的燈</th><th>意思</th></tr>
+      <tr><td>大於 30 cm</td><td>綠</td><td>安全</td></tr><tr><td>10～30 cm</td><td>黃</td><td>注意</td></tr><tr><td>10 cm 以內</td><td>紅</td><td>危險</td></tr></table></div>
+      <p>嗶聲則是「越近越急促」。這裡用第3課的 map（${back('l3', 'code-map', '回看', 'l4')}）把距離 0～50 cm 換成嗶聲間隔 40～500 毫秒：</p>
+      <div class="tbl"><table><tr><th>距離</th><th>間隔</th><th>聽起來</th></tr><tr><td>0 cm</td><td>40 ms</td><td>幾乎連續</td></tr><tr><td>25 cm</td><td>270 ms</td><td>中速</td></tr><tr><td>50 cm</td><td>500 ms</td><td>慢慢嗶</td></tr></table></div>`],
+    ['④ 什麼時候會量錯？',
+      `<p class="say">超音波是「聲音」，只要回音沒有好好回到模組，就會讀錯。</p>
+      <ul><li>太近（約 2 cm 內）：回音來太快，模組來不及聽，是盲區。</li><li>太遠（超過約 4 公尺）：回音太小聲。</li><li>斜面、布料、毛絨玩具會把聲音吸掉或彈到別處，讀值亂跳。</li></ul>
+      <p class="src">記得做實驗：換不同材質的東西，看讀值穩不穩，這就是很好的歷程素材。</p>`]
   ],
   wiring: [
     { c: 'HC-SR04', rows: [['5V', 'VCC'], ['D9', 'Trig'], ['D10', 'Echo'], ['GND', 'GND']] },
@@ -240,9 +267,34 @@ window.LESSONS = [
   parts: ['uno', 'bread', 'wires', 'dht', 'lcd'],
   libs: ['DHT sensor library（作者 Adafruit，安裝時選「安裝全部相依套件」）', 'LiquidCrystal I2C（作者 Frank de Brabander）'],
   concepts: [
-    ['函式庫', '別人寫好的驅動程式。安裝位置：IDE 左側「程式庫管理員」搜尋名稱。'],
-    ['I2C', '只用 SDA(A4)、SCL(A5) 兩條資料線，靠「位址」分辨裝置，LCD 常見位址 0x27 或 0x3F。'],
-    ['感測器規格', 'DHT11 典型誤差約 ±2°C、±5%RH。顯示到小數一位不代表真的那麼準。']
+    ['🔁 開始前：前面學過的（忘了就點回去看）',
+      `<p class="review">${pill('l0', 'con-l0-4', 'setup 與 loop', 'l5')}${pill('l0', 'code-sbegin', 'Serial.begin', 'l5')}${pill('l0', 'code-delay', 'delay 暫停', 'l5')}${pill('l1', 'code-if', 'if 判斷', 'l5')}${pill('l2', 'code-float', 'float 小數', 'l5')}${pill('l2', 'code-print', 'Serial.print', 'l5')}${pill('l2', 'code-return', 'return 提早結束', 'l5')}</p>
+      <p class="say">這一課的新東西：① 函式庫（借別人寫好的工具）　② 感測器可能讀失敗　③ I2C 兩條線接螢幕　④ 在螢幕上指定位置印字</p>`],
+    ['① 函式庫：借別人寫好的工具箱',
+      `<p class="say">DHT11 和 LCD 都有複雜的傳輸規則。高手已經把它們寫成「函式庫」，我們一行指令就能用。</p>
+      <p class="eg">像買家具附的工具包：你不用自己鍊鐵，直接拿螺絲起子鎖。</p>
+      <ol><li>左側選單點「程式庫管理員」（書本圖示）。</li><li>搜尋名字（上面「還要安裝的函式庫」那一欄），按「安裝」。</li><li>程式最上面用 <code>#include</code> 把它「借進來」。</li></ol>
+      <pre><code>#include &lt;DHT.h&gt;      // 借進 DHT 工具箱
+DHT dht(7, DHT11);     // 取名 dht，感測器接在 7 號腳
+float t = dht.readTemperature();   // 一行就讀到溫度</code></pre>`],
+    ['② 感測器也會「讀不到」（DHT11）',
+      `<p class="say">DHT11 把溫度和濕度用同一條線一位一位送進來，偶爾接觸不良或讀太快就失敗。失敗時函式庫會回傳 nan（不是數字）。</p>
+      <p>所以程式裡一定要先檢查，不能直接拿來用：</p>
+      <pre><code>if (isnan(h) || isnan(t)) {   // h 或 t「不是數字」
+  Serial.println("讀不到，檢查接線");
+  return;                     // 這回合先跳過
+}</code></pre>
+      <p>（<code>return</code> 的意思第2課說過，${back('l2', 'code-return', '回看', 'l5')}。）</p>
+      <p class="src">DHT11 兩次讀取要間隔 2 秒以上；而且誤差約 ±2°C、±5%RH，顯示到小數點後一位不代表真的那麼準。</p>`],
+    ['③ I2C：兩條線就能接螢幕',
+      `<p class="say">螢幕如果每個字都要一條線，要接一大堆。I2C 只用 2 條線，靠「地址」分辨裝置。</p>
+      <p class="eg">像同一條走廊上的很多房間：2 條線是走廊，每個裝置有自己的門牌，板子喊「27 號出來」，只有 27 號會回應。</p>
+      <div class="tbl"><table><tr><th>線</th><th>UNO 腳位</th><th>作用</th></tr><tr><td>SDA</td><td>A4</td><td>傳資料</td></tr><tr><td>SCL</td><td>A5</td><td>打節拍（時脈）</td></tr></table></div>
+      <p>常見的 LCD 門牌是 <code>0x27</code> 或 <code>0x3F</code>。<b>螢幕全黑或只有一排方塊</b>：先調背面的藍色旋鈕（對比），再試試把程式裡的 0x27 換成 0x3F。</p>`],
+    ['④ 螢幕上的座標（LCD 16×2）',
+      `<p class="say">LCD 有 2 列、每列 16 格。<code>lcd.setCursor(欄, 列)</code> 先指定從哪一格開始寫，再用 <code>lcd.print</code> 印字。</p>
+      <div class="tbl"><table><tr><th>寫法</th><th>字會出現在</th></tr><tr><td>setCursor(0, 0)</td><td>第一列最左邊</td></tr><tr><td>setCursor(0, 1)</td><td>第二列最左邊</td></tr><tr><td>setCursor(8, 0)</td><td>第一列中間</td></tr></table></div>
+      <p>注意：欄和列都是從 <b>0</b> 開始數，不是從 1。每次更新前先用 <code>lcd.clear()</code> 清掉舊字。</p>`]
   ],
   wiring: [
     { c: 'DHT11', rows: [['5V', 'VCC'], ['D7', 'DATA / S'], ['GND', 'GND']] },
@@ -270,9 +322,29 @@ window.LESSONS = [
   parts: ['uno', 'bread', 'wires', 'sr04', 'servo', 'box', 'batt', 'cap'],
   libs: ['Servo（Arduino 官方）'],
   concepts: [
-    ['伺服馬達', '內部有回授，可轉到指定角度 (0～180)。控制訊號是約 50 Hz 的脈波，脈寬決定角度。'],
-    ['濾波', '偶發的錯誤讀值會讓蓋子亂開。取三次的「中位數」能剔除單一離群值，平均做不到這點。'],
-    ['供電', '馬達啟動瞬間電流大，可能讓板子重開。可在馬達電源旁並聯 100µF 電容（注意正負），或改用你現有的 4 顆 3 號電池盒獨立供電並「共地」。']
+    ['🔁 開始前：前面學過的（忘了就點回去看）',
+      `<p class="review">${pill('l4', 'con-l4-3', '超音波量距離', 'l6')}${pill('l1', 'con-l1-2', '自訂函式', 'l6')}${pill('l1', 'con-l1-4', 'millis 計時', 'l6')}${pill('l1', 'code-bool', 'bool 記住狀態', 'l6')}${pill('l1', 'code-if', 'if … else', 'l6')}${pill('l3', 'code-logic', '&amp;&amp; ! 邏輯', 'l6')}</p>
+      <p class="say">這一課的新東西：① 伺服馬達（會轉到指定角度）　② 濾波（過濾偶爾的錯誤讀值）　③ 馬達的供電</p>`],
+    ['先看整個作品怎麼運作',
+      `<p class="say">手靠近 → 蓋子打開，並記下「最後一次看到手」的時間 → 手離開滿 3 秒 → 蓋子關上。</p>
+      <p>「滿 3 秒」不能用 <code>delay(3000)</code>，因為這 3 秒手如果又伸過來，板子就看不到了。所以用第1課的 millis 技巧（${back('l1', 'con-l1-4', '回看', 'l6')}）：每次看到手就更新 <code>lastSeen</code>，再用「現在 − lastSeen」判斷離開多久。<code>isOpen</code> 這個 bool 變數負責記住「蓋子現在是開著還是關著」。</p>`],
+    ['① 伺服馬達：轉到「指定角度」的馬達',
+      `<p class="say">一般馬達只會轉，不會停在特定位置；伺服馬達內建感測，你說「轉到 100 度」，它就會轉過去並停住。</p>
+      <p class="eg">像門的自動閉門器：你說要開到哪個角度，它就停在那裡。</p>
+      <p>三條線：棕（或黑）接 GND、紅接 5V、橘（或黃）接訊號腳。控制訊號是約每 20 毫秒一次的脈波，脈波寬度決定角度，但函式庫幫你處理，我們只要寫：</p>
+      <pre><code>#include &lt;Servo.h&gt;        // 先借進伺服工具箱（函式庫的用法見第5課）
+Servo lid;                  // 取名 lid（蓋子）
+lid.attach(6);              // 訊號線接 6 號腳
+lid.write(100);             // 轉到 100 度</code></pre>
+      <p class="src">函式庫是什麼：${back('l5', 'con-l5-2', '回看第5課', 'l6')}。紙盒的開蓋和關蓋角度要自己試，改程式上方的 CLOSED、OPENED 兩個數字。</p>`],
+    ['② 為什麼要「取三次的中位數」？（濾波）',
+      `<p class="say">超音波偶爾會亂讀一個離譜的值，蓋子就會莫名其妙打開。解法：量三次，取「中間大小」的那一個。</p>
+      <div class="tbl"><table><tr><th>三次讀值 (cm)</th><th>平均</th><th>中位數</th></tr><tr><td>22、21、400（中間一次亂讀）</td><td>147.7（錯得離譜）</td><td><b>22</b>（正確）</td></tr></table></div>
+      <p>可見只要偶爾出現一個離群值，平均會被拖走，而中位數不受影響。程式裡那行 <code>max(min(a,b), min(max(a,b),c))</code> 就是「不用排序，直接算出三個數的中間值」的小技巧，看不懂沒關係，先會用。</p>`],
+    ['③ 馬達為什麼會讓板子重開？（供電）',
+      `<p class="say">馬達啟動的瞬間會一口氣吸很多電，把板子的電壓拉低，板子就重新開機。</p>
+      <p class="eg">像家裡冷氣一開，燈會閃一下。</p>
+      <ul><li>方法一：在馬達電源旁並聯一顆 100µF 電容，像一個小水塔，在馬達吸電時補一點電（<b>長腳接＋</b>，接反會壞）。</li><li>方法二：馬達另外用 4 顆 3 號電池盒供電，但<b>電池的負極一定要和 UNO 的 GND 接在一起</b>（叫「共地」），訊號才有共同的零點可以比較。</li></ul>`]
   ],
   wiring: [
     { c: 'HC-SR04', rows: [['5V', 'VCC'], ['D9', 'Trig'], ['D10', 'Echo'], ['GND', 'GND']] },
@@ -299,9 +371,25 @@ window.LESSONS = [
   parts: ['uno', 'bread', 'wires', 'ir', 'matrix'],
   libs: ['IRremote（版本 4.x）'],
   concepts: [
-    ['紅外線遙控', '遙控器把按鍵代碼用 38 kHz 閃爍的紅外光送出，接收模組解調後交給板子。'],
-    ['二進位就是圖案', '<code>B10100101</code> 的每個 1 是一顆亮點，8 個位元組＝8×8 圖。'],
-    ['移位傳輸', '<code>shiftOut</code> 一次送一個位元，搭配時脈 CLK。三條線就能控制 64 顆 LED。']
+    ['🔁 開始前：前面學過的（忘了就點回去看）',
+      `<p class="review">${pill('l0', 'code-dwrite', 'digitalWrite', 'l7')}${pill('l1', 'code-func', '自訂函式', 'l7')}${pill('l1', 'code-for', 'for 迴圈', 'l7')}${pill('l1', 'code-if', 'if 判斷', 'l7')}${pill('l3', 'code-elseif', 'if … else if', 'l7')}${pill('l0', 'code-var', 'const 取名字', 'l7')}${pill('l5', 'con-l5-2', '安裝函式庫', 'l7')}</p>
+      <p class="say">這一課的新東西：① 紅外線遙控怎麼傳訊號　② 二進位怎麼畫圖　③ 怎麼用 3 條線控制 64 顆燈</p>`],
+    ['① 看不見的閃光：紅外線遙控',
+      `<p class="say">遙控器按下按鍵時，前面的 LED 用極快的節奏閃（看不見的紅外光），每個按鍵閃出的節奏不同，這個節奏就是「按鍵代碼」。</p>
+      <p class="eg">像用手電筒打摩斯密碼。</p>
+      <p>為什麼要閃 38000 次 / 秒？這樣接收模組才能分辨「遙控器的光」和「陽光、日光燈的光」，不會被干擾。（你可以用手機鏡頭對著遙控器 LED 按按鈕，會看到它在閃。）</p>
+      <p>每個遙控器代碼都不同，所以<b>步驟一</b>先上傳讀取程式，按每個鍵，從序列埠看到代碼，再把代碼填進步驟二的程式。</p>`],
+    ['② 二進位：每個 1 是一顆亮燈',
+      `<p class="say">點矩陣是 8 列 × 8 欄，每一列用 8 個位元（0 或 1）表示：1 ＝ 亮，0 ＝ 滅。</p>
+      <p>例：<code>B00111100</code> 這一列，把 1 當成 #（亮）、0 當成 .（滅）：</p>
+      <pre><code>B00111100  →  ..####..
+B01000010  →  .#....#.
+B10100101  →  #.#..#.#</code></pre>
+      <p>8 列疊起來就是一張 8×8 的圖。程式裡 <code>byte SMILE[8]</code> 就是用 8 個數字存一張笑臉。想畫新表情，只要改 0 和 1。</p>`],
+    ['③ 3 條線怎麼控制 64 顆燈？（移位傳輸）',
+      `<p class="say">不是 64 條線，而是把要送的資料一位元一位元「排隊」送進 MAX7219 晶片，晶片再幫你點亮。</p>
+      <div class="tbl"><table><tr><th>線</th><th>作用</th><th>像什麼</th></tr><tr><td>DIN</td><td>資料（現在送的位元是 0 還是 1）</td><td>傳送帶上的貨</td></tr><tr><td>CLK</td><td>每打一次節拍，晶片就收一個位元</td><td>傳送帶「喀」一格</td></tr><tr><td>CS</td><td>LOW＝開始傳、HIGH＝傳完了確認</td><td>「開始」「結束」的哨聲</td></tr></table></div>
+      <p><code>shiftOut</code> 幫你做「一位元一位元送出去 + 打節拍」。每次送 16 位元：前 8 位元說明「第幾列」，後 8 位元是「那一列的圖案」，用第1課學過的 for 迴圈（${back('l1', 'code-for', '回看', 'l7')}）重複 8 次就畫完整張圖。</p>`]
   ],
   wiring: [
     { c: '紅外線接收模組', rows: [['D11', 'S / OUT'], ['5V', 'VCC'], ['GND', 'GND']] },
@@ -329,9 +417,29 @@ window.LESSONS = [
   parts: ['uno', 'bread', 'wires', 'rfid', 'iron', 'servo', 'led', 'res', 'buzz'],
   libs: ['MFRC522（作者 GithubCommunity）', 'Servo'],
   concepts: [
-    ['無線供電與讀取', '讀卡機以 13.56 MHz 磁場讓卡片感應出電流（電磁感應），卡片再回傳編號。高中物理直接看得到。'],
-    ['SPI', '四條線的高速通訊：SCK 時脈、MOSI 主送、MISO 主收、SS 選擇裝置。'],
-    ['安全的限制', '只比對 UID 的門禁，卡片可被複製。作品說明要誠實寫出這點與可能改良。']
+    ['🔁 開始前：前面學過的（忘了就點回去看）',
+      `<p class="review">${pill('l6', 'con-l6-3', '伺服馬達', 'l8')}${pill('l1', 'code-bool', 'bool', 'l8')}${pill('l1', 'code-if', 'if … else', 'l8')}${pill('l1', 'code-for', 'for 迴圈', 'l8')}${pill('l1', 'code-tone', 'tone 蜂鳴器', 'l8')}${pill('l2', 'code-math', 'count++ 計數', 'l8')}${pill('l5', 'con-l5-2', '安裝函式庫', 'l8')}</p>
+      <p class="say">這一課的新東西：① 卡片不用電池怎麼被讀到　② SPI 四條線　③ 怎麼比對卡片編號　④ 連錯三次鎖定</p>`],
+    ['① 沒有電池的卡片，為什麼能被讀到？',
+      `<p class="say">讀卡機會產生一個看不見的磁場，卡片裡的線圈被「感應」出電流，才有電力把自己的編號傳回去。</p>
+      <p class="eg">像無線充電：卡片靠近就被供電。</p>
+      <p>這是高中物理的電磁感應（頻率 13.56 MHz）。每張卡有一個獨一無二的編號，叫 UID，這是我們判斷「誰能進門」的依據。</p>`],
+    ['② SPI：快速傳資料的四條線',
+      `<p class="say">SPI 和第5課的 I2C 一樣是「板子和模組的通訊規則」，只是用 4 條線換更快的速度。</p>
+      <div class="tbl"><table><tr><th>線</th><th>作用</th></tr><tr><td>SCK</td><td>時脈，打節拍</td></tr><tr><td>MOSI</td><td>板子送給模組</td></tr><tr><td>MISO</td><td>模組送給板子</td></tr><tr><td>SS</td><td>「現在找你」：選擇要說話的那個裝置</td></tr></table></div>
+      <p class="src">I2C 的說明在這裡：${back('l5', 'con-l5-4', '回看第5課', 'l8')}。接線時 SCK、MOSI、MISO 是固定腳位，照圖接就好。</p>`],
+    ['③ 怎麼知道這張卡「是不是我的卡」？',
+      `<p class="say">先刷一次卡，把序列埠印出的 UID 抄下來，存進程式；之後每次刷卡，就拿「刷到的編號」和「存好的編號」逐字比較。</p>
+      <p>UID 是 4 個數字，程式用十六進位表示，例如 <code>0xDE</code>（兩位十六進位＝一個位元組，範圍 0～255）。你只要原樣抄，不需要自己換算。</p>
+      <pre><code>const byte ALLOWED[4] = {0xDE, 0xAD, 0xBE, 0xEF};   // 存好的編號
+bool ok = memcmp(刷到的, ALLOWED, 4) == 0;           // 4 個位元組完全相同才是 true</code></pre>
+      <p><code>memcmp</code> 的意思是「比較兩段資料」，完全相同會回傳 0。</p>`],
+    ['④ 連錯三次就鎖定（計數器）',
+      `<p class="say">用一個變數 <code>fails</code> 記錄連續刷錯幾次：錯一次加 1，刷對就歸 0，到 3 就響警報。</p>
+      <pre><code>fails++;              // 錯一次，加 1（第2課學過的 ++）
+if (fails &gt;= 3) { ... }  // 連錯 3 次，鎖定
+fails = 0;            // 刷對了，歸零</code></pre>
+      <p class="warn">門禁只比對 UID 的話，卡片可以被複製。做成作品時，要誠實寫出這個限制，並想一個改良的方法（例如再加密碼）。這比做出一個「看似完美」的作品更有說服力。</p>`]
   ],
   wiring: [
     { c: 'RC522', rows: [['3.3V', '3.3V'], ['GND', 'GND'], ['D9', 'RST'], ['D10', 'SDA(SS)'], ['D11', 'MOSI'], ['D12', 'MISO'], ['D13', 'SCK']] },
@@ -362,10 +470,27 @@ window.LESSONS = [
   parts: ['uno', 'bread', 'wires', 'df', 'sd', 'spk', 'res', 'btn', 'sr04', 'box'],
   libs: ['DFRobotDFPlayerMini（作者 DFRobot）'],
   concepts: [
-    ['語音模組', 'DFPlayer Mini 自己解碼 microSD 裡的 MP3 並推動喇叭，Arduino 只需下「播第幾首」的指令。'],
-    ['序列通訊', '裝置之間一個位元接一個位元傳資料。D0、D1 已給電腦用，所以用 <code>SoftwareSerial</code> 在 D7、D8 再開一組。'],
-    ['通訊協定', '雙方約定好格式。網頁版中，以 <code>SAY:</code> 開頭的要唸出來，<code>LED:1</code> 是開燈指令。'],
-    ['Web Serial（進階）', 'Chrome、Edge 可以讓網頁經 USB 讀寫板子，這是 Web × 硬體的起點。']
+    ['🔁 開始前：前面學過的（忘了就點回去看）',
+      `<p class="review">${pill('l0', 'code-println', 'Serial.println 印文字', 'l9')}${pill('l1', 'con-l1-3', '按鈕 INPUT_PULLUP', 'l9')}${pill('l1', 'con-l1-4', 'millis 計時', 'l9')}${pill('l3', 'code-static', 'static 記住上一次', 'l9')}${pill('l4', 'con-l4-3', '超音波量距離', 'l9')}${pill('l1', 'con-l1-2', '自訂函式', 'l9')}</p>
+      <p class="say">這一課的新東西：① 語音模組　② 板子和電腦怎麼「講同一種話」　③ 讓板子和網頁互傳訊息</p>`],
+    ['① 語音模組：板子只負責下指令',
+      `<p class="say">DFPlayer Mini 自己會讀 microSD 卡裡的 MP3，並推動喇叭。Arduino 只要告訴它「播第 1 首」。</p>
+      <p class="eg">像 Arduino 是導演，DFPlayer 是播音員，導演只下指令，不用自己唸稿。</p>
+      <p>microSD 卡要用 FAT32 格式，檔名用 0001.mp3、0002.mp3 …… 放在名為 mp3 的資料夾，才找得到。</p>`],
+    ['② 序列通訊：一位元一位元傳話',
+      `<p class="say">序列通訊就是「一條線上，一個位元接一個位元」傳資料，雙方速率要一樣（例如都是 9600）。</p>
+      <p>UNO 的 D0、D1 已經給 USB 和電腦通訊用了（你一直在用的 Serial）。DFPlayer 也需要一組，所以用 <code>SoftwareSerial</code> 在 D7、D8 再「用程式模擬」一組出來。</p>
+      <pre><code>SoftwareSerial dfSerial(7, 8);   // 7 收、8 送（再開一組序列埠）</code></pre>`],
+    ['③ 通訊協定：事先約定好格式',
+      `<p class="say">雙方只要「說的格式一樣」就能懂。例如我們約定：開頭是 <code>SAY:</code> 的就唸出來、<code>LED:1</code> 是開燈。</p>
+      <div class="tbl"><table><tr><th>誰送</th><th>送出的字串</th><th>對方做什麼</th></tr><tr><td>板子 → 網頁</td><td>SAY:你好，歡迎回來</td><td>網頁用語音唸出「你好，歡迎回來」</td></tr><tr><td>網頁 → 板子</td><td>LED:1</td><td>板子把 LED 打開</td></tr></table></div>
+      <p>每則訊息結尾加換行（<code>println</code>），接收方才知道「這句話講完了」。這個「約定好的格式」就叫通訊協定。</p>`],
+    ['④ 只在「剛靠近」那一刻說話',
+      `<p class="say">如果人站在前面不動，每 0.05 秒都判斷「有人」，盒子就會不停地說。解法：用 bool 變數記住「剛才已經說過了」。</p>
+      <p>這和第3課偵測「按鈕剛按下」的方法一樣（${back('l3', 'code-static', '回看', 'l9')}）：只在狀態「從沒人變成有人」的那一瞬間說一次，人走遠（超過 50 cm）才重置。再加一個 5 秒冷卻（用 millis）避免說太頻繁。</p>`],
+    ['⑤ （進階）Web Serial：讓網頁直接和板子說話',
+      `<p class="say">Chrome、Edge 可以讓網頁透過 USB 讀寫板子的序列埠，這是 Web × 硬體的起點。</p>
+      <p>這就是 ③ 的協定派上用場的地方：網頁看到 <code>SAY:</code> 就唸，按下網頁按鈕就送 <code>LED:1</code>。只有 Chrome、Edge 支援，Safari 不行。</p>`]
   ],
   wiring: [
     { c: 'DFPlayer Mini', rows: [['5V', 'VCC'], ['GND', 'GND'], ['D7', 'TX'], ['D8', 'RX（經 1kΩ）', '1kΩ']] },
@@ -394,9 +519,21 @@ window.LESSONS = [
   parts: ['uno', 'bread', 'wires', 'sr04', 'dht', 'ruler'],
   libs: ['DHT sensor library'],
   concepts: [
-    ['為什麼不用單一距離', '單點算 v = 2d/t 會包含固定偏差（感測器內部延遲、量尺起點不準）。改變 d 畫 t 對 2d/100 的直線，偏差只影響截距，斜率的倒數才是音速。'],
-    ['理論值', 'v ≈ 331.3 + 0.606 T (m/s)，T 為攝氏溫度。25°C 約 346.5 m/s。'],
-    ['不確定度', '標準差描述單點的散布；擬合斜率的標準誤差描述音速的不確定度。兩者不同。']
+    ['🔁 開始前：前面學過的（忘了就點回去看）',
+      `<p class="review">${pill('l4', 'con-l4-2', '超音波測距原理', 'e1')}${pill('l4', 'con-l4-3', 'pulseIn 量來回時間', 'e1')}${pill('l2', 'code-float', 'float 小數', 'e1')}${pill('l1', 'code-for', 'for 迴圈', 'e1')}${pill('l5', 'con-l5-3', 'DHT11 量溫度', 'e1')}</p>
+      <p class="say">這個實驗的新東西：① 為什麼要量很多個距離　② 用直線斜率求音速　③ 不確定度怎麼算</p>`],
+    ['① 為什麼不用「一個距離」就算音速？',
+      `<p class="say">用 v = 2d / t 一次算出來，會把模組的固定偏差（例如內部延遲、尺的起點不準）也算進去，結果偏掉。</p>
+      <p>改成量很多個距離 d，畫 t 對 2d 的圖：聲音來回時間 t ＝ 2d ÷ v ＋ 固定偏差，是一條直線。固定偏差只會讓直線整體上移（截距），不影響斜率。</p>
+      <p class="say">斜率 ＝ 1 / v，所以音速 v ＝ 斜率的倒數。</p>
+      <p class="src">像量體重時，鞋子的重量讓每次都多 1 公斤，用「差」來算就不會被影響。</p>`],
+    ['② 理論值：拿來比對的標準答案',
+      `<p class="say">理論上 v ≈ 331.3 ＋ 0.606 × T（m/s），T 是攝氏溫度。</p>
+      <p>例：25°C → 331.3 ＋ 0.606×25 ≈ 346.5 m/s。DHT11 量溫度，帶進公式，就得到「這個溫度下聲音應該多快」，再跟自己量的音速比較。</p>`],
+    ['③ 不確定度：「重複量」和「畫直線」兩種散布',
+      `<p class="say">兩個數字看起來像，其實不一樣，不要搞混：</p>
+      <div class="tbl"><table><tr><th>名稱</th><th>回答的問題</th></tr><tr><td>標準差（單點）</td><td>同一個距離量很多次，每次差多少？（儀器的穩定度）</td></tr><tr><td>擬合斜率的標準誤差</td><td>整條直線的斜率有多可信？（音速的不確定度）</td></tr></table></div>
+      <p>報告要用「斜率的標準誤差」來寫音速的不確定度，例如 v ＝ 345 ± 4 m/s，並說明它和理論值是否在誤差範圍內相符。</p>`]
   ],
   wiring: [
     { c: 'HC-SR04', rows: [['5V', 'VCC'], ['D9', 'Trig'], ['D10', 'Echo'], ['GND', 'GND']] },
@@ -423,9 +560,24 @@ window.LESSONS = [
   goal: '量不同顏色 LED 的電流-電壓曲線，找出導通電壓與波長的關係，估計普朗克常數。',
   parts: ['uno', 'bread', 'wires', 'led4', 'res', 'pot', 'meter', 'grating'],
   concepts: [
-    ['能隙與光子', '半導體中電子跨越能隙 E 放出光子，E ≈ hc/λ。波長越短，需要的電壓越高：紅約 625 nm ≈ 1.98 eV，藍約 470 nm ≈ 2.64 eV。'],
-    ['二極體 I-V 曲線', '低於某電壓幾乎沒電流，超過後急速上升，不遵守歐姆定律。'],
-    ['模型的限制', '外推得到的「導通電壓」受串聯電阻與材料影響，只是能隙的近似值。說得出限制比算出漂亮數字重要。']
+    ['🔁 開始前：前面學過的（忘了就點回去看）',
+      `<p class="review">${pill('l0', 'con-l0-3', '歐姆定律 I = V ÷ R', 'e2')}${pill('l3', 'con-l3-2', 'analogRead 與 ADC', 'e2')}${pill('l2', 'code-aread', 'analogRead 用法', 'e2')}${pill('l2', 'code-float', 'float 小數', 'e2')}${pill('l1', 'code-for', 'for 迴圈（取平均）', 'e2')}</p>
+      <p class="say">這個實驗的新東西：① LED 的 I-V 曲線　② Arduino 只能量電壓，電流怎麼辦　③ 顏色和電壓的關係</p>`],
+    ['① LED 不遵守歐姆定律（I-V 曲線）',
+      `<p class="say">電阻是「電壓越大，電流成比例越大」；LED 則是「低於某電壓幾乎沒電流，超過後電流突然暴增」。</p>
+      <p class="eg">像單向閥門：水壓不夠推不開，一過門檻就嘩啦流出。</p>
+      <p>這個「門檻」叫導通電壓，不同顏色不一樣，這就是這個實驗要找的東西。</p>`],
+    ['② Arduino 只能量電壓，電流怎麼辦？',
+      `<p class="say">在 LED 前面串聯一顆已知電阻 R。量電阻前後的電壓差，再用歐姆定律算電流。</p>
+      <pre><code>I = (電源電壓 Vs − LED 電壓 Vd) ÷ R</code></pre>
+      <p>例：Vs ＝ 3.00 V、Vd ＝ 1.95 V、R ＝ 1000 Ω → I ＝ 1.05 V ÷ 1000 Ω ＝ 1.05 mA。（歐姆定律回看：${back('l0', 'con-l0-3', '第0課', 'e2')}。）</p>`],
+    ['③ 為什麼顏色越藍，導通電壓越高？（能隙與光子）',
+      `<p class="say">LED 發的光，每個光子的能量就是電子跨過能隙放出的能量：E ≈ hc/λ。波長越短（越藍），需要越大的電壓。</p>
+      <div class="tbl"><table><tr><th>顏色</th><th>波長</th><th>約需能量</th></tr><tr><td>紅</td><td>625 nm</td><td>1.98 eV</td></tr><tr><td>藍</td><td>470 nm</td><td>2.64 eV</td></tr></table></div>`],
+    ['④ 為什麼要取 200 次平均、還要丟掉第一次？',
+      `<p class="say">Arduino 讀電壓有雜訊，單次讀值會跳。多讀幾次取平均，雜訊就變小（第2課的「重複量測」想法）。</p>
+      <p>丟掉第一次是因為板子的類比輸入在切換腳位時，內部取樣電容還沒穩定，第一個讀值會殘留上一支腳的電壓。</p>
+      <p class="src">注意：導通電壓是用外推法估出來的近似值，受串聯電阻和讀法影響，不會剛好等於能隙。說得出這些限制，比算出漂亮的數字重要。</p>`]
   ],
   wiring: [
     { c: '電位器', rows: [['5V', '左腳'], ['A0', '中間腳'], ['GND', '右腳']] },
@@ -454,10 +606,32 @@ window.LESSONS = [
   parts: ['uno', 'bread', 'wires', 'sr04', 'dht', 'lcd', 'ldr', 'res', 'btn', 'led', 'buzz', 'box'],
   libs: ['DHT sensor library', 'LiquidCrystal I2C'],
   concepts: [
-    ['需求先於零件', '先回答：誰、在什麼情況、遇到什麼問題、怎樣算解決（可量化）。'],
-    ['非阻塞排程', '多件工作各有節奏，用多個 millis() 計時器取代 delay。'],
-    ['分壓電路', '光敏電阻與 10kΩ 串聯，光越強光敏電阻越小，A0 電壓越高。'],
-    ['誤報與漏報', '連續 2 秒太近才響，是用「反應慢一點」換「少誤報」。任何門檻都有取捨。']
+    ['🔁 開始前：前面課程學過的（忘了就點回去看）',
+      `<p>這個專題沒有新語法，是把前面學過的東西組合起來。卡住時，回去看對應那課：</p>
+      <p class="review">${pill('l1', 'con-l1-4', 'millis 計時', 'c1')}${pill('l1', 'con-l1-3', '按鈕 INPUT_PULLUP', 'c1')}${pill('l4', 'con-l4-3', '超音波量距離', 'c1')}${pill('l5', 'con-l5-3', 'DHT11 溫濕度', 'c1')}${pill('l5', 'con-l5-5', 'LCD 座標', 'c1')}${pill('l3', 'con-l3-2', '類比輸入 analogRead', 'c1')}${pill('l1', 'code-tone', 'tone 蜂鳴器', 'c1')}</p>
+      <p class="say">這個專題新的東西：① 先想清楚「要解決什麼問題」　② 讓多件事同時進行　③ 光敏電阻怎麼讀（書桌守護站才有）</p>`],
+    ['① 需求先於零件：先想清楚，再動手',
+      `<p class="say">先回答四個問題，再決定要接什麼零件、寫什麼程式。</p>
+      <div class="tbl"><table><tr><th>問題</th><th>書桌守護站的例子</th></tr><tr><td>誰？</td><td>我（高中生，每天在書桌前寫功課）</td></tr><tr><td>什麼情況？</td><td>晚上寫功課，不知不覺越靠越近，坐很久都沒起身</td></tr><tr><td>問題是什麼？</td><td>眼睛痠、姿勢不好</td></tr><tr><td>怎樣算解決？（可以量）</td><td>太近的次數每天減少一半；連續久坐不超過 50 分鐘</td></tr></table></div>
+      <p class="src">最後一列最重要：能量化，才有辦法驗證「你的作品真的有效」，這是歷程最有說服力的部分。</p>`],
+    ['② 讓好幾件事同時進行（非阻塞排程）',
+      `<p class="say">第1課你學會「邊等邊看按鈕」；這裡要同時處理：量距離、讀光線、更新螢幕、判斷久坐、嗶聲。每件事都有自己的節奏。</p>
+      <p class="eg">像同時煮三樣菜：不是盯著一鍋煮完才換下一鍋，而是每鍋設一個鬧鐘，鬧鐘響了才去處理那一鍋。</p>
+      <p>做法：每件事準備一個「上次做的時間」，每次 loop 都看一下手錶（millis，${back('l1', 'con-l1-4', '回看第1課', 'c1')}），時間到了才做：</p>
+      <pre><code>if (now - tSense &gt;= 200) {   // 距離上次量過 0.2 秒了嗎？
+  tSense = now;              // 更新「上次」時間
+  dist = readCm();           // 做這件事
+}</code></pre>
+      <p class="src">全程不用 delay，所以任何時候按按鈕都能立刻反應。</p>`],
+    ['③ 光敏電阻怎麼變成數字？（分壓電路）',
+      `<p class="say">Arduino 只能量「電壓」，不能直接量電阻。把光敏電阻和一顆固定電阻串聯，電壓就會依光線強弱分配，變成可以量的信號。</p>
+      <p class="eg">像兩個人分一塊蛋糕：一個人（光敏電阻）變大，另一個人（10kΩ）分到的就變小。</p>
+      <div class="tbl"><table><tr><th>環境</th><th>光敏電阻</th><th>A0 腳電壓</th><th>讀值</th></tr><tr><td>很亮</td><td>約 1 kΩ</td><td>約 4.5 V</td><td>約 920</td></tr><tr><td>普通</td><td>10 kΩ</td><td>2.5 V</td><td>約 512</td></tr><tr><td>很暗</td><td>約 100 kΩ</td><td>約 0.45 V</td><td>約 90</td></tr></table></div>
+      <p>光越強，讀值越大，所以程式用「讀值小於 300 就算太暗」。這個 300 要用你自己書桌的環境量測決定。（讀值的由來：${back('l3', 'con-l3-2', '類比輸入，第3課', 'c1')}。）</p>`],
+    ['④ 誤報和漏報：每個門檻都有取捨',
+      `<p class="say">門檻設太敏感，會一直亂叫（誤報）；設太遲鈍，真的太近時又不叫（漏報）。</p>
+      <p>例：「連續 2 秒都太近才響」，代表偶爾彎腰撿東西不會被吵，但真的靠太近時，最多要 2 秒才警告。這是用「反應慢一點」換「少誤報」。</p>
+      <p class="src">歷程要寫：你的門檻是多少、怎麼量出來的、你選擇了哪一邊的取捨。</p>`]
   ],
   wiring: [
     { c: 'HC-SR04', rows: [['5V', 'VCC'], ['D9', 'Trig'], ['D10', 'Echo'], ['GND', 'GND']] },
