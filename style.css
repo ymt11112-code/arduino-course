@@ -126,3 +126,6 @@ b.pin{display:inline-block;border:2px solid var(--brand);border-radius:6px;paddi
 .pv p{margin:3px 0;font-size:13.5px;line-height:1.5}.pv .qty{display:inline-block;margin:3px 0;padding:1px 9px;border-radius:999px;background:#ffe9a8;color:#5a4300;font-size:13px;font-weight:700}
 .pv .chk{color:#8a5a00}
 details.coloring{margin:8px 0}
+
+.card h4{margin:12px 0 2px;font-size:16px}
+.spring{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.spring figure{margin:0;flex:1 1 200px;max-width:260px;background:var(--soft);border-radius:12px;padding:6px 6px 2px;text-align:center}.spring svg{width:100%;height:auto}.spring figcaption{font-weight:700;font-size:14px;padding:2px 0 6px}

@@ -54,26 +54,28 @@ window.LESSONS = [
       '<p>每個畫面都要寫三行 <code>digitalWrite</code>（' + back('l0', 'code-dwrite', '第0課學過', 'l1') + '，紅、黃、綠各一行），三個畫面就是九行，很長又容易寫錯。所以我們先<b>自己發明一個新指令</b> <code>light(紅, 黃, 綠)</code>，括號裡填 HIGH＝亮、LOW＝滅。這種自己取名字、打包好幾行的東西叫「函式」。</p>' +
       '<pre><code>light(LOW,  LOW,  HIGH);   // 只亮綠燈\nlight(LOW,  HIGH, LOW);    // 只亮黃燈\nlight(HIGH, LOW,  LOW);    // 只亮紅燈</code></pre>' +
       '<p class="src">好處：主程式變成一行一個畫面，像流程圖一樣好讀；要改燈號，只改括號裡的字。</p>'],
-    ['② 按鈕為什麼「按下去」反而是 LOW？（INPUT_PULLUP）',
-      '<p class="say">記住一句話：<b>沒按是 HIGH，按下去才是 LOW</b>，剛好和直覺相反。</p>' +
-      '<p>先認識按鈕：它就是一個「按下去兩腳接通、放開就斷開」的開關。第0課我們用 <code>digitalWrite</code> 把電壓「送出去」點亮 LED；這一次要反過來，用 <code>digitalRead</code> 把腳位的電壓「讀進來」，才知道有沒有人按。</p>' +
-      '<p><b>為什麼要這樣設計？</b>如果一支腳位什麼都沒接，它像「耳朵聽空氣」，會隨便亂跳（時而 HIGH、時而 LOW），這叫「浮接」。所以要先讓它有個「平常的位置」。</p>' +
-      '<p>在 <code>setup()</code> 寫 <code>pinMode(BTN, INPUT_PULLUP)</code>，板子內部就會用一條看不見的電阻，輕輕把這支腳往 5V 拉，當作「平常是 HIGH」。按鈕的另一腳我們接到 GND，所以：</p>' +
-      '<div class="tbl"><table><tr><th>按鈕狀態</th><th>這支腳位連到哪裡</th><th>程式讀到</th></tr>' +
-      '<tr><td>沒按</td><td>被內部電阻輕輕拉向 5V</td><td><b>HIGH</b></td></tr>' +
-      '<tr><td>按下去</td><td>直接接到 GND（0V）</td><td><b>LOW</b></td></tr></table></div>' +
-      '<pre><code>if (digitalRead(BTN) == LOW) {   // 讀到 LOW ＝ 有人按了\n  walkRequest = true;\n}</code></pre>' +
-      '<p class="src">好處：不用再外接電阻，接線少一條。以後看到 INPUT_PULLUP，就想「按下是 LOW」。</p>'],
+    ['② 按鈕按下去，為什麼讀到的是 LOW（低）？',
+      '<p class="say">只要記住：<b>手放開 ＝ HIGH（高）</b>、<b>手按下去 ＝ LOW（低）</b>。剛好和直覺相反，但有原因。</p>' +
+      '<p>先想像板子上的腳位是一顆小球，它要告訴電腦「現在有沒有人按按鈕」：球在<b>高處</b>就是 HIGH，球在<b>地板</b>就是 LOW。（第0課我們用 <code>digitalWrite</code> 叫腳位「送出」電讓燈亮；這次反過來，要叫腳位「聽」有沒有人按，所以用 <code>digitalRead</code>。）</p>' +
+      '<h4>第一步：什麼都不接，它會亂跳</h4>' +
+      '<p>如果這支腳空著沒接東西，就像一根沒人管的天線，會自己亂猜現在是「有按」還是「沒按」，一下 HIGH、一下 LOW。</p>' +
+      '<h4>第二步：裝一條「往上拉的彈簧」</h4>' +
+      '<p>在程式的 <code>setup()</code> 裡寫 <code>pinMode(BTN, INPUT_PULLUP)</code>，就等於幫這支腳裝了一條往天花板拉的彈簧（PULLUP 的意思就是「往上拉」）。所以平常沒人按的時候，小球乖乖待在高處，讀到 <b>HIGH</b>。這條彈簧在板子裡面，你看不到，也不用自己接。</p>' +
+      '<h4>第三步：按下去，把它壓到地板</h4>' +
+      '<p>按鈕的另一隻腳，我們接到地板（GND）。手指按下去，按鈕裡的金屬片接通，就把小球一路拉到地板，讀到 <b>LOW</b>。放開手，彈簧又把小球拉回高處。</p>' +
+      '<div class="spring"><figure><svg viewBox="0 0 220 160" role="img" aria-label="手放開：彈簧把小球拉在高處，讀到 HIGH"><rect x="10" y="6" width="200" height="8" fill="#d03b3b"/><text x="14" y="30" font-size="11" fill="#d03b3b">天花板（5V＝高）</text><rect x="10" y="140" width="200" height="8" fill="#4a4a48"/><text x="14" y="136" font-size="11" fill="#4a4a48">地板（GND＝低）</text><polyline points="150,14 138,18.9 162,23.8 138,28.6 162,33.5 138,38.4 162,43.3 138,48.1 150,53" fill="none" stroke="#888" stroke-width="2.5"/><circle cx="150" cy="62" r="9" fill="#2fa05a"/><text x="134" y="67" font-size="14" font-weight="700" fill="#2fa05a" text-anchor="end">HIGH</text></svg><figcaption>① 手放開</figcaption></figure><figure><svg viewBox="0 0 220 160" role="img" aria-label="按下去：小球被壓到地板，讀到 LOW"><rect x="10" y="6" width="200" height="8" fill="#d03b3b"/><text x="14" y="30" font-size="11" fill="#d03b3b">天花板（5V＝高）</text><rect x="10" y="140" width="200" height="8" fill="#4a4a48"/><text x="14" y="136" font-size="11" fill="#4a4a48">地板（GND＝低）</text><polyline points="150,14 138,26.4 162,38.8 138,51.1 162,63.5 138,75.9 162,88.3 138,100.6 150,113" fill="none" stroke="#888" stroke-width="2.5"/><circle cx="150" cy="122" r="9" fill="#2a78d6"/><text x="134" y="127" font-size="14" font-weight="700" fill="#2a78d6" text-anchor="end">LOW</text><path d="M196 50 v38" stroke="#d9822b" stroke-width="5"/><path d="M188 84 l8 12 l8 -12z" fill="#d9822b"/><text x="196" y="44" font-size="11" fill="#b36200" text-anchor="middle">手指按下</text></svg><figcaption>② 手按下去</figcaption></figure></div>' +
+      '<div class="tbl"><table><tr><th>你的手</th><th>小球在</th><th>程式讀到</th></tr><tr><td>放開</td><td>高處（彈簧拉住）</td><td><b>HIGH</b></td></tr><tr><td>按下去</td><td>地板（被壓下去）</td><td><b>LOW</b></td></tr></table></div>' +
+      '<p>所以程式裡「有人按了」要寫成：</p>' +
+      '<pre><code>if (digitalRead(BTN) == LOW) {   // 讀到 LOW ＝ 手按下去了\n  walkRequest = true;\n}</code></pre>' +
+      '<p class="src">還有一個好處：不用自己再外接電阻（彈簧已經在板子裡了），接線少一條。以後看到 INPUT_PULLUP，就想「放開是高、按下是低」。（空著亂跳的現象，專有名詞叫「浮接」，先不用背。）</p>'],
     ['③ delay 為什麼會讓按鈕「沒反應」？（delay 與 millis）',
-      '<p class="say"><code>delay(5000)</code> 的 5 秒裡，板子像「睡著了」，這段時間你按按鈕，它完全沒看到。</p>' +
-      '<p>第0課學過的 <code>delay()</code>（' + back('l0', 'code-delay', '忘了點這裡', 'l1') + '）是「停住不動，等時間到」，簡單好用，但有個缺點：</p>' +
-      '<p class="eg">像煮泡麵：<b>delay</b> 是整整 3 分鐘盯著計時器不能動；<b>millis</b> 是把手錶的時間記下來，每隔一下看一眼，時間沒到就先去做別的事。</p>' +
-      '<p><code>millis()</code> 會告訴你「板子開機到現在過了幾毫秒」（1000 毫秒＝1 秒）。做法是：先記下開始的時間，再不斷用「<b>現在時間 − 開始時間</b>」算已經等了多久。</p>' +
-      '<div class="tbl"><table><tr><th>現在的 millis()</th><th>開始時間 12000</th><th>等夠 5000 了嗎？</th></tr>' +
-      '<tr><td>14000</td><td>14000 − 12000 = 2000</td><td>還沒，繼續等（順便看按鈕）</td></tr>' +
-      '<tr><td>17000</td><td>17000 − 12000 = 5000</td><td>到了，往下一步</td></tr></table></div>' +
-      '<pre><code>unsigned long start = millis();         // 先記下開始的時間\nwhile (millis() - start < 5000) {        // 還沒滿 5 秒，就一直重複\n  if (digitalRead(BTN) == LOW) walkRequest = true;   // 等的時候也能看按鈕\n}</code></pre>' +
-      '<p class="src">這就是程式裡 <code>waitAndWatch()</code> 做的事。millis 不是真的時鐘，只是「開機後累計的毫秒數」，不知道現在幾點。</p>']
+      '<p class="say">用 <code>delay(5000)</code> 等 5 秒，這 5 秒板子像「睡著了」，你這時按按鈕，它完全聽不到。</p>' +
+      '<p>第0課學過的 <code>delay()</code>（' + back('l0', 'code-delay', '忘了點這裡', 'l1') + '）就是「停住不動，等時間到」。做紅綠燈時，這會出問題：綠燈等 5 秒的時候，行人按了按鈕，板子卻在睡覺，根本不知道。</p>' +
+      '<p class="eg">像在家煮泡麵：<b>delay</b> 是設好鬧鐘後閉眼睡 3 分鐘，這時有人敲門你聽不到；<b>millis</b> 是每隔幾秒抬頭看一眼牆上的時鐘，沒到時間就繼續做事、順便聽有沒有人敲門。</p>' +
+      '<p>板子沒有牆上的時鐘，但它有一個「從開機開始一直數數」的碼錶，叫 <code>millis()</code>（單位是毫秒，1000 毫秒＝1 秒）。用法就三步：</p>' +
+      '<ol><li><b>記下現在幾點：</b>綠燈開始時，碼錶顯示 12000，記起來，叫它「開始時間」。</li><li><b>隔一下算一次：</b>現在碼錶 14000，用「現在 − 開始時間」＝ 2000，才過了 2 秒，還沒到 5 秒，繼續等，順便看按鈕。</li><li><b>滿了就往下：</b>碼錶 17000，17000 − 12000 ＝ 5000，滿 5 秒了，換黃燈。</li></ol>' +
+      '<pre><code>unsigned long start = millis();       // 第1步：記下開始時間\nwhile (millis() - start &lt; 5000) {      // 第2步：還沒滿 5 秒，就一直重複\n  if (digitalRead(BTN) == LOW) walkRequest = true;   // 等的時候也能看有沒有人按\n}                                      // 第3步：跳出來，滿 5 秒了</code></pre>' +
+      '<p class="src">這就是程式裡 <code>waitAndWatch()</code> 做的事。millis 只是「開機後數了幾毫秒」，不知道現在幾點幾分。</p>']
   ],
   wiring: [
     { c: '紅燈', rows: [['D10', '長腳', '220Ω'], ['GND', '短腳']] },
