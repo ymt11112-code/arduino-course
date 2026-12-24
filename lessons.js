@@ -1,6 +1,9 @@
 // 課程資料。課次代號與 Code.gs 的 LESSONS 一致。
 // wiring: c=元件, rows=[Arduino 腳位, 元件端子, 串聯電阻(可省略)]
 // quiz: [題目, [正解, 誘答, 誘答, 誘答], 解說]（畫面上選項會自動打亂）
+// 回看連結：to=課次、target=頁面內要捲到的位置（con-課次-第幾張卡、或 code-程式寫法）、from=目前這一課
+const pill = (to, target, text, from) => '<a href="#' + to + '" data-code="' + target + '" data-from="' + from + '">' + text + '<small>第' + to.slice(1) + '課</small></a>';
+const back = (to, target, text, from) => '<a href="#' + to + '" data-code="' + target + '" data-from="' + from + '">' + text + '（回看第' + to.slice(1) + '課）</a>';
 window.LESSONS = [
 {
   id: 'l0', stage: '入門', title: '第0課 讓板子動起來', hours: 1.5,
@@ -41,14 +44,19 @@ window.LESSONS = [
   goal: '做出車道紅綠燈，加上行人按鈕與提示音，學會函式與按鈕輸入。',
   parts: ['uno', 'bread', 'wires', 'led', 'res', 'btn', 'buzz'],
   concepts: [
+    ['🔁 開始前：第0課學過的（忘了就點回去看）',
+      '<p>下面這些你已經會了，這一課直接用，不再重教：</p>' +
+      '<p class="review">' + pill('l0', 'code-dwrite', 'digitalWrite 讓燈亮滅', 'l1') + pill('l0', 'code-pinmode', 'pinMode 設定腳位', 'l1') + pill('l0', 'code-delay', 'delay 暫停', 'l1') + pill('l0', 'con-l0-4', 'setup 與 loop', 'l1') + pill('l0', 'con-l0-3', 'LED 為什麼要串電阻', 'l1') + '</p>' +
+      '<p class="say">這一課只有 3 個新東西：① 自己發明指令（函式）　② 按鈕怎麼讀　③ 邊等邊看按鈕</p>'],
     ['① 把紅綠燈拆成三個「畫面」（狀態）',
       '<p class="say">紅綠燈就是「綠 → 黃 → 紅」三個畫面輪流播放。每個畫面，我們稱為一個「狀態」。</p>' +
       '<p class="eg">像翻書動畫：每一頁只亮固定的燈，翻完一輪再從頭翻。</p>' +
-      '<p>每個畫面都要寫三行 <code>digitalWrite</code>（紅、黃、綠各一行），三個畫面就是九行，很長又容易寫錯。所以我們先<b>自己發明一個新指令</b> <code>light(紅, 黃, 綠)</code>，括號裡填 HIGH＝亮、LOW＝滅。這種自己取名字、打包好幾行的東西叫「函式」。</p>' +
+      '<p>每個畫面都要寫三行 <code>digitalWrite</code>（' + back('l0', 'code-dwrite', '第0課學過', 'l1') + '，紅、黃、綠各一行），三個畫面就是九行，很長又容易寫錯。所以我們先<b>自己發明一個新指令</b> <code>light(紅, 黃, 綠)</code>，括號裡填 HIGH＝亮、LOW＝滅。這種自己取名字、打包好幾行的東西叫「函式」。</p>' +
       '<pre><code>light(LOW,  LOW,  HIGH);   // 只亮綠燈\nlight(LOW,  HIGH, LOW);    // 只亮黃燈\nlight(HIGH, LOW,  LOW);    // 只亮紅燈</code></pre>' +
       '<p class="src">好處：主程式變成一行一個畫面，像流程圖一樣好讀；要改燈號，只改括號裡的字。</p>'],
     ['② 按鈕為什麼「按下去」反而是 LOW？（INPUT_PULLUP）',
       '<p class="say">記住一句話：<b>沒按是 HIGH，按下去才是 LOW</b>，剛好和直覺相反。</p>' +
+      '<p>先認識按鈕：它就是一個「按下去兩腳接通、放開就斷開」的開關。第0課我們用 <code>digitalWrite</code> 把電壓「送出去」點亮 LED；這一次要反過來，用 <code>digitalRead</code> 把腳位的電壓「讀進來」，才知道有沒有人按。</p>' +
       '<p><b>為什麼要這樣設計？</b>如果一支腳位什麼都沒接，它像「耳朵聽空氣」，會隨便亂跳（時而 HIGH、時而 LOW），這叫「浮接」。所以要先讓它有個「平常的位置」。</p>' +
       '<p>在 <code>setup()</code> 寫 <code>pinMode(BTN, INPUT_PULLUP)</code>，板子內部就會用一條看不見的電阻，輕輕把這支腳往 5V 拉，當作「平常是 HIGH」。按鈕的另一腳我們接到 GND，所以：</p>' +
       '<div class="tbl"><table><tr><th>按鈕狀態</th><th>這支腳位連到哪裡</th><th>程式讀到</th></tr>' +
@@ -58,6 +66,7 @@ window.LESSONS = [
       '<p class="src">好處：不用再外接電阻，接線少一條。以後看到 INPUT_PULLUP，就想「按下是 LOW」。</p>'],
     ['③ delay 為什麼會讓按鈕「沒反應」？（delay 與 millis）',
       '<p class="say"><code>delay(5000)</code> 的 5 秒裡，板子像「睡著了」，這段時間你按按鈕，它完全沒看到。</p>' +
+      '<p>第0課學過的 <code>delay()</code>（' + back('l0', 'code-delay', '忘了點這裡', 'l1') + '）是「停住不動，等時間到」，簡單好用，但有個缺點：</p>' +
       '<p class="eg">像煮泡麵：<b>delay</b> 是整整 3 分鐘盯著計時器不能動；<b>millis</b> 是把手錶的時間記下來，每隔一下看一眼，時間沒到就先去做別的事。</p>' +
       '<p><code>millis()</code> 會告訴你「板子開機到現在過了幾毫秒」（1000 毫秒＝1 秒）。做法是：先記下開始的時間，再不斷用「<b>現在時間 − 開始時間</b>」算已經等了多久。</p>' +
       '<div class="tbl"><table><tr><th>現在的 millis()</th><th>開始時間 12000</th><th>等夠 5000 了嗎？</th></tr>' +
@@ -94,18 +103,31 @@ window.LESSONS = [
   goal: '做出會隨機亮燈、量測反應時間並算平均的儀器，第一次用自己的裝置蒐集數據。',
   parts: ['uno', 'bread', 'wires', 'led', 'res', 'btn', 'buzz'],
   concepts: [
-    ['① 怎麼量「幾毫秒」？（計時）',
+    ['🔁 開始前：前面學過的（忘了就點回去看）',
+      '<p>這課的程式看起來變長，但其實是把前面學過的東西組合起來：</p>' +
+      '<p class="review">' + pill('l1', 'con-l1-3', '按鈕：沒按 HIGH、按下 LOW', 'l2') + pill('l1', 'con-l1-4', 'millis 邊等邊看按鈕', 'l2') + pill('l1', 'code-func', '自訂函式', 'l2') + pill('l1', 'code-if', 'if 判斷', 'l2') + pill('l0', 'code-println', 'Serial 印出文字', 'l2') + '</p>' +
+      '<p class="say">這一課的新東西：量更精準的時間、隨機、處理按鈕彈跳、算平均與用小數。</p>'],
+    ['① 整台儀器怎麼運作？（先看全貌）',
+      '<p class="say">五個動作：按一下開始 → 隨機等 2～6 秒 → 燈亮 → 你盡快按 → 顯示你花了幾毫秒，做 5 次算平均。</p>' +
+      '<p>先記住這個流程，後面每一張卡片只是在解釋其中一個動作怎麼做：</p>' +
+      '<div class="tbl"><table><tr><th>動作</th><th>用到的東西</th><th>看哪一張卡</th></tr>' +
+      '<tr><td>隨機等 2～6 秒</td><td>random、randomSeed</td><td>④</td></tr>' +
+      '<tr><td>燈亮、開始計時、你按、停止計時</td><td>micros</td><td>③</td></tr>' +
+      '<tr><td>按一下只算一次</td><td>delay(30) 防彈跳</td><td>⑤</td></tr>' +
+      '<tr><td>用另一個方法檢查準不準</td><td>落尺實驗</td><td>⑥</td></tr></table></div>'],
+    ['③ 怎麼量「幾毫秒」？（計時）',
+      '<p>第1課你學過用 <code>millis()</code>（' + back('l1', 'con-l1-4', '回看', 'l2') + '）當手錶。這裡要量的時間更短，需要更精細的碼錶，所以改用 <code>micros()</code>。</p>' +
       '<p class="say">燈亮的瞬間「按下碼錶」，你按按鈕的瞬間「停止碼錶」，兩個時間相減就是你的反應時間。</p>' +
       '<p>這支碼錶是 <code>micros()</code>，它數「開機後過了幾微秒」（1 毫秒＝1000 微秒）。它的刻度是 4 微秒，而人的反應大約 200 毫秒＝200000 微秒，所以儀器本身的誤差小到可以忽略。</p>' +
       '<pre><code>unsigned long start = micros();        // 燈亮，碼錶開始\n（等你按按鈕）\nfloat ms = (micros() - start) / 1000.0; // 停止，微秒換成毫秒</code></pre>'],
-    ['② 為什麼燈要「隨機」才亮？',
+    ['④ 為什麼燈要「隨機」才亮？',
       '<p class="say">如果每次都固定等 3 秒，你會數秒「預測」，量到的是你的猜測力，不是反應力。</p>' +
       '<p><code>random(2000, 6000)</code> 每次抽一個 2～6 秒的等待時間。但電腦的「隨機」其實是照一張固定的號碼表抽，每次開機順序都一樣；所以用 <code>randomSeed(analogRead(A5))</code> 讀一支沒接線的腳位（會讀到空氣中的雜訊），讓每次開機從表上不同的位置開始抽。</p>'],
-    ['③ 按一下卻算成好多次？（彈跳）',
+    ['⑤ 按一下卻算成好多次？（彈跳）',
       '<p class="say">按鈕按下去的瞬間，金屬片會抖動，在 1/100 秒內「通、斷、通、斷」好幾次，板子很快，會以為你按了好幾下。</p>' +
       '<p class="eg">像球掉在地上會彈好幾下才停。</p>' +
-      '<p>解法很簡單：放開按鈕後，<code>delay(30)</code> 等個 30 毫秒讓它安定下來再繼續。</p>'],
-    ['④ 怎麼知道儀器準不準？（落尺實驗）',
+      '<p>（按鈕怎麼讀，' + back('l1', 'con-l1-3', '回看第1課', 'l2') + '。）解法很簡單：放開按鈕後，<code>delay(30)</code> 等個 30 毫秒讓它安定下來再繼續。</p>'],
+    ['⑥ 怎麼知道儀器準不準？（落尺實驗）',
       '<p class="say">用另一種完全不同的方法再量一次，兩個結果接近，才能說儀器可信。這叫「交叉驗證」。</p>' +
       '<p>方法：同學放開直尺，你看到就抓，看尺掉了幾公分 d。自由落體 d = ½ g t²（g＝9.8），所以 t = √(2d/g)。例如尺掉 19.6 cm＝0.196 m，t = √(2×0.196÷9.8) = 0.2 秒。</p>']
   ],
@@ -134,13 +156,19 @@ window.LESSONS = [
   goal: '用旋鈕調色、按鈕切換自動漸變，理解類比輸入與 PWM 輸出。',
   parts: ['uno', 'bread', 'wires', 'rgb', 'res', 'pot', 'btn'],
   concepts: [
+    ['🔁 開始前：前面學過的（忘了就點回去看）',
+      '<p>這課用到的舊東西：</p>' +
+      '<p class="review">' + pill('l1', 'con-l1-3', '按鈕 INPUT_PULLUP', 'l3') + pill('l1', 'con-l1-2', '自訂函式', 'l3') + pill('l1', 'code-if', 'if 判斷', 'l3') + pill('l2', 'code-aread', 'analogRead 讀類比腳', 'l3') + pill('l0', 'code-dwrite', 'digitalWrite（開／關）', 'l3') + '</p>' +
+      '<p class="say">這一課的新東西：① 旋鈕讀出「多大」　② PWM 調亮度　③ 三原色混色　④ map 換算範圍</p>'],
     ['① 旋鈕怎麼變成數字？（類比輸入）',
+      '<p>第2課你已經用過 <code>analogRead</code>（' + back('l2', 'code-aread', '回看', 'l3') + '）讀一支空腳來取雜訊。這次讀的是真正接了旋鈕的腳。</p>' +
       '<p class="say">數位腳只分得出「有電／沒電」兩種；類比腳（A0～A5）能讀出「電壓有多大」，並換成 0～1023 的數字。</p>' +
       '<p class="eg">像水龍頭：數位腳只知道「開或關」，類比腳還能知道「開多大」。</p>' +
       '<div class="tbl"><table><tr><th>旋鈕轉到</th><th>中間腳電壓</th><th>analogRead 讀到</th></tr>' +
       '<tr><td>最左</td><td>0 V</td><td>0</td></tr><tr><td>正中間</td><td>2.5 V</td><td>約 512</td></tr><tr><td>最右</td><td>5 V</td><td>1023</td></tr></table></div>' +
       '<p class="src">這個「電壓換成數字」的功能叫 ADC。總共 1024 格（0～1023），每一格約 5mV。</p>'],
     ['② LED 怎麼變暗？（PWM）',
+      '<p>第0課的 <code>digitalWrite</code>（' + back('l0', 'code-dwrite', '回看', 'l3') + '）只有「全亮／全滅」。想要中間的亮度，就要用 PWM。</p>' +
       '<p class="say">UNO 不能輸出「2.5V」這種中間電壓。它的做法是：<b>極快速地開、關、開、關</b>，開的時間越長，眼睛看起來越亮。</p>' +
       '<p class="eg">像用手指快速按電燈開關，每秒按幾百次。你看到的不是閃爍，而是「一半亮」。</p>' +
       '<div class="tbl"><table><tr><th>analogWrite(腳, 數字)</th><th>通電時間比例</th><th>看起來</th></tr>' +

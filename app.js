@@ -125,7 +125,7 @@ function lessonPage(base) {
   ${l.id === 'l0' ? '<p class="note">🧭 第一次玩板子嗎？先花幾分鐘<a href="#board">認識板子</a>。</p>' : ''}
   ${head(1, '先把器材找齊')}<p class="src">有 ✓ 的是器材盤點裡你已經有的。</p><ul class="chips">${l.parts.map(p => `<li${has(p) ? ' class="have"' : ''}>${partName(p)}</li>`).join('')}</ul>
   ${l.libs ? `<p><b>還要在 Arduino IDE 安裝這些函式庫：</b></p><ul>${li(l.libs)}</ul>` : ''}
-  ${head(2, '先搞懂這幾件事')}${l.concepts.map(([t, d]) => `<div class="card"><b>${t}</b>${d.startsWith('<p') ? d : `<p>${d}</p>`}</div>`).join('')}
+  ${head(2, '先搞懂這幾件事')}${l.concepts.map(([t, d], n) => `<div class="card" id="con-${l.id}-${n + 1}"><b>${t}</b>${d.startsWith('<p') ? d : `<p>${d}</p>`}</div>`).join('')}
   ${l.derive ? `<p><b>一步步推導：</b>先自己想，再點開對照。</p>${l.derive.map(([t, d], n) => `<details><summary>${n + 1}. ${t}</summary><p>${d}</p></details>`).join('')}` : ''}
   ${head(3, '照著圖接線')}<p class="warn">🔌 接線或改線之前，先把 USB 拔掉。</p>${WIRING.render(l.wiring, l.id === 'c1' ? l.stepsKey : l.id)}
   <details><summary>看表格版</summary><div class="tbl"><table><tr><th>元件</th><th>元件端子</th><th>Arduino</th><th>串聯電阻</th></tr>

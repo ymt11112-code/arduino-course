@@ -266,7 +266,14 @@ return {
     const el = document.getElementById(target);
     if (!el) return;
     const line = el.closest('.ln');
-    if (!line) { el.scrollIntoView(); return; }
+    if (!line) {
+      el.scrollIntoView({ block: 'start' });
+      if (/^con-/.test(target)) {                      // 概念卡片：閃一下並給「回到本課」
+        el.classList.add('flash');
+        if (from) el.insertAdjacentHTML('beforeend', `<p><a class="btn primary" href="#${from}" data-code="s2">← 回到第${no(from)}課</a></p>`);
+      }
+      return;
+    }
     line.scrollIntoView({ block: 'center' });
     line.classList.remove('on');
     show(line);

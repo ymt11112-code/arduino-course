@@ -115,3 +115,5 @@ b.pin{display:inline-block;border:2px solid var(--brand);border-radius:6px;paddi
 .viewer .tip p{margin:4px 0}.viewer .tip code{background:var(--soft);border-radius:4px;padding:1px 4px;color:var(--ink)}.viewer .tip .back{font-size:14px}
 .viewer .dot{display:inline-block;width:4px;height:14px;background:#ffd23f;vertical-align:middle}.viewer .side{margin-top:10px}
 @media (max-width:999px){.viewer{display:block}.viewer .side{margin:0 0 10px}.viewer pre .tip{margin:4px 0 8px;position:sticky;left:0;max-width:min(520px,78vw)}}
+
+.card.flash{animation:flash 2.4s ease-out}@keyframes flash{0%,40%{box-shadow:0 0 0 4px #ffc53d}100%{box-shadow:var(--shadow,none)}}.card .review{margin:8px 0}.card .review small{color:var(--mute)}
