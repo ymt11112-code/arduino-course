@@ -128,7 +128,7 @@ b.pin{display:inline-block;border:2px solid var(--brand);border-radius:6px;paddi
 details.coloring{margin:8px 0}
 
 .card h4{margin:12px 0 2px;font-size:16px}
-.spring{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.spring figure{margin:0;flex:1 1 200px;max-width:260px;background:var(--soft);border-radius:12px;padding:6px 6px 2px;text-align:center}.spring svg{width:100%;height:auto}.spring figcaption{font-weight:700;font-size:14px;padding:2px 0 6px}
+.spring{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.spring figure{margin:0;flex:1 1 220px;max-width:300px;background:var(--soft);border-radius:12px;padding:6px 6px 2px;text-align:center}.spring svg{width:100%;height:auto}.spring figcaption{font-weight:700;font-size:14px;padding:2px 0 6px}
 
 figure.dg{margin:10px 0;background:var(--soft);border-radius:12px;padding:8px 10px 4px;max-width:520px}figure.dg svg{width:100%;height:auto;display:block}figure.dg figcaption{font-size:13.5px;color:var(--mute);padding:4px 2px 6px}
 .chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:10px 0}.chain span{flex:1 1 90px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}.chain b{display:block}.chain small{display:block;color:var(--mute);font-size:12.5px}.chain i{align-self:center;font-style:normal;font-weight:700;color:var(--brand)}
