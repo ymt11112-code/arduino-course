@@ -311,7 +311,7 @@ void loop() {
         [c => /tone\s*\(\s*BUZZ\s*,\s*\d+\s*,\s*200\s*\)/.test(inside(inside(c, WALK_IF), /for\s*\(/)), 0, 'for 裡面每次響 0.2 秒', 'for 的 { } 裡面要有 tone(BUZZ, 1000, 200);。tone(腳位, 音高, 響多久)：第 2 個數字是音高（1000），第 3 個才是響幾毫秒（200）'],
         [c => /delay\s*\(\s*500\s*\)/.test(inside(inside(c, WALK_IF), /for\s*\(/)), 0, 'for 裡面每響一下有停 0.5 秒', 'for 的 { } 裡面，tone 後面要加 delay(500);。tone 不會停下來等，沒有 delay 的話 8 聲會黏成一聲'],
         [c => /walkRequest\s*=\s*false/.test(inside(c, WALK_IF)), 0, '嗶完有「忘掉」', '在 if 的大括號裡、for 的 } 後面加 walkRequest = false;，不然之後每次紅燈都會嗶'],
-        [c => /waitAndWatch\s*\(\s*3000\s*\)/.test(inside(c, /\}\s*else\b/)), 0, '沒人按時有照常等 3 秒', '先用 } 把 if 那段關起來，再寫 else { waitAndWatch(3000); }']
+        [c => !/\belse\b/.test(inside(c, WALK_IF)) && /waitAndWatch\s*\(\s*3000\s*\)/.test(inside(c, /\}\s*else\b/)), 0, '沒人按時有照常等 3 秒', '先用 } 把 if 那段關起來，再寫 else { waitAndWatch(3000); }']
       ],
       hints: ['第 1 步只要兩行：\nlight(LOW, LOW, HIGH);\nwaitAndWatch(5000);', '第 4 步的骨架：\nif (walkRequest) {\n  ……嗶 8 下……\n  walkRequest = false;\n} else {\n  waitAndWatch(3000);\n}', '嗶 8 下：\nfor (int i = 0; i < 8; i++) {\n  tone(BUZZ, 1000, 200);\n  delay(500);\n}'],
       answer: `const int RED = 10, YELLOW = 9, GREEN = 8;
@@ -796,7 +796,7 @@ const MARK = /\{\{(.+?)\}\}/g;
 const blanksOf = code => { const out = []; code.replace(MARK, (m, s) => { out.push(parseBlank(s)); return m; }); return out; };
 const fill = (code, vals) => { let k = 0; return code.replace(MARK, (m, s) => { const v = vals ? (vals[k] || '').trim() : parseBlank(s).show; k++; return v || '___'; }); };
 const answerOf = lv => lv.kind === 'blank' ? fill(lv.code) : lv.kind === 'order' ? [lv.head, ...lv.lines, lv.tail].join('\n') : lv.answer;
-const strip = code => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+const strip = code => code.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, '')).replace(/\/\/.*$/gm, '');
 // 找到 head 後面那一對 { } 裡面的內容（找不到就回傳 ''）；用來檢查「這行有沒有寫在對的 { } 裡」
 const inside = (c, head, nth = 0) => {
   const re = new RegExp(head.source, 'g'); let m;
@@ -825,6 +825,99 @@ const noStr = code => strip(code).replace(/"(\\.|[^"\\])*"/g, '""').replace(/'(\
 
 // 新手最常犯的錯：大小寫、全形符號、少分號、括號沒成對
 const WORDS = ['pinMode', 'digitalWrite', 'digitalRead', 'analogWrite', 'analogRead', 'delay', 'millis', 'micros', 'HIGH', 'LOW', 'OUTPUT', 'INPUT', 'INPUT_PULLUP', 'Serial', 'println', 'print', 'begin', 'tone', 'random', 'randomSeed', 'map', 'void', 'setup', 'loop', 'int', 'float', 'bool', 'true', 'false', 'if', 'else', 'for', 'while', 'return', 'const', 'unsigned', 'long'];
+// 程式上色（顏色跟 Arduino IDE 類似）＋ 標出游標旁邊那一對括號
+const CTRL = new Set(['if', 'else', 'for', 'while', 'do', 'return', 'break', 'continue', 'switch', 'case', 'default']);
+const TYPES = new Set(['void', 'int', 'long', 'unsigned', 'float', 'double', 'bool', 'boolean', 'byte', 'char', 'const', 'static', 'String', 'word']);
+const CONSTS = new Set(['HIGH', 'LOW', 'OUTPUT', 'INPUT', 'INPUT_PULLUP', 'true', 'false', 'LED_BUILTIN', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'Serial']);
+const HL = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|\b(\d+(?:\.\d+)?[UL]*)\b|([A-Za-z_]\w*)/g;
+function highlight(code, marks = []) {
+  let out = '', last = 0, m;
+  const gap = (a, b) => { let s = ''; for (let p = a; p < b; p++) { const ch = esc(code[p]); s += marks.includes(p) ? `<b class="br">${ch}</b>` : ch; } return s; };
+  HL.lastIndex = 0;
+  while ((m = HL.exec(code))) {
+    out += gap(last, m.index);
+    const w = m[0], e = esc(w);
+    if (m[1]) out += `<i class="c-cm">${e}</i>`;
+    else if (m[2]) out += `<i class="c-st">${e}</i>`;
+    else if (m[3]) out += `<i class="c-nu">${e}</i>`;
+    else if (CTRL.has(w)) out += `<i class="c-kw">${e}</i>`;
+    else if (TYPES.has(w)) out += `<i class="c-ty">${e}</i>`;
+    else if (CONSTS.has(w)) out += `<i class="c-co">${e}</i>`;
+    else if (/^\s*\(/.test(code.slice(HL.lastIndex, HL.lastIndex + 8))) out += `<i class="c-fn">${e}</i>`;
+    else out += e;
+    last = HL.lastIndex;
+  }
+  return out + gap(last, code.length) + (code.endsWith('\n') || !code ? ' ' : '');
+}
+// 游標旁邊如果是括號，找出它的另一半（略過註解、字串）
+function pairAt(code, pos) {
+  const mask = code.replace(HL, (w, cm, st) => (cm || st) ? w.replace(/[^\n]/g, ' ') : w);
+  const OPEN = '({[', CLOSE = ')}]';
+  for (const p of [pos - 1, pos]) {
+    const ch = mask[p]; if (!ch) continue;
+    let k = OPEN.indexOf(ch), dir = 1;
+    if (k < 0) { k = CLOSE.indexOf(ch); dir = -1; }
+    if (k < 0) continue;
+    const me = dir > 0 ? OPEN[k] : CLOSE[k], other = dir > 0 ? CLOSE[k] : OPEN[k];
+    for (let q = p + dir, d = 0; q >= 0 && q < mask.length; q += dir) {
+      if (mask[q] === me) d++;
+      else if (mask[q] === other && d-- === 0) return [p, q];
+    }
+    return [p];
+  }
+  return [];
+}
+const lineNums = code => Array.from({ length: code.split('\n').length }, (_, k) => k + 1).join('\n');
+function sync(t) {
+  const ed = t.closest('.ed'); if (!ed) return;
+  const hl = ed.querySelector('.hl'), gut = ed.querySelector('.gut');
+  hl.scrollTop = t.scrollTop; hl.scrollLeft = t.scrollLeft; gut.scrollTop = t.scrollTop;
+}
+function paint(t, noMarks) {
+  const ed = t.closest('.ed'); if (!ed) return;
+  const v = t.value, focused = !noMarks && document.activeElement === t && t.selectionStart === t.selectionEnd;
+  ed.querySelector('.hl code').innerHTML = highlight(v, focused ? pairAt(v, t.selectionStart) : []);
+  t.style.height = 'auto'; if (t.scrollHeight) t.style.height = t.scrollHeight + 'px';   // 框跟著程式長高，不用上下捲
+  const gut = ed.querySelector('.gut'), n = lineNums(v);
+  if (gut.textContent !== n) gut.textContent = n;
+  sync(t);
+}
+
+// 追蹤每一對 { } 是誰的（if、else、for、while、函式），像編譯器一樣找出放錯位置的 }
+const KINDNAME = { if: 'if', else: 'else', for: 'for 迴圈', while: 'while 迴圈', fn: '函式', other: '一段' };
+function blocks(code) {
+  const out = [];
+  // 註解、字串換成空白，但保留換行，行號才對得上
+  const c = code.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/\/\/.*$/gm, '')
+    .replace(/"(\\.|[^"\\\n])*"/g, '""').replace(/'(\\.|[^'\\\n])*'/g, "''");
+  const toks = []; let line = 1;
+  const re = /\n|[A-Za-z_]\w*|[{}();]/g; let m;
+  while ((m = re.exec(c))) { if (m[0] === '\n') line++; else toks.push({ t: m[0], line }); }
+  const stack = []; let start = 0, par = 0, lastClosed = null;
+  toks.forEach((k, i) => {
+    if (k.t === '(') par++;
+    else if (k.t === ')') par--;
+    else if (k.t === '{') {
+      const h = toks.slice(start, i).map(x => x.t);
+      const kind = h[0] === 'if' ? 'if' : h[0] === 'else' ? (h[1] === 'if' ? 'if' : 'else') : h[0] === 'for' ? 'for' : h[0] === 'while' ? 'while' : h.includes('(') ? 'fn' : 'other';
+      stack.push({ kind, line: k.line }); start = i + 1; par = 0;
+    } else if (k.t === '}') {
+      const b = stack.pop();
+      if (!b) { out.push(`第 ${k.line} 行多了一個 }：它前面沒有可以關的 {。`); lastClosed = null; }
+      else lastClosed = b;
+      start = i + 1; par = 0;
+    } else if (k.t === ';' && par <= 0) { start = i + 1; }
+    if (k.t === 'else') {
+      const prev = toks[i - 1];
+      if (prev && prev.t === '}' && lastClosed && lastClosed.kind !== 'if')
+        out.push(`第 ${k.line} 行的 else 找不到它的 if：else 前面那個 } 關掉的是第 ${lastClosed.line} 行的 ${KINDNAME[lastClosed.kind]}，不是 if。通常是上面少了一個 }：先用一個 } 把 ${KINDNAME[lastClosed.kind]} 關起來，再用「} else {」接在 if 後面。（IDE 會說 expected '}' before 'else'）`);
+      else if (prev && prev.t !== '}' && prev.t !== ';') out.push(`第 ${k.line} 行的 else 前面要先用 } 把 if 那段關起來，寫成「} else {」。`);
+    }
+  });
+  stack.forEach(b => out.push(`第 ${b.line} 行的 ${KINDNAME[b.kind]} 打開了 {，但一直沒有關起來（也可能是它裡面某一段少了 }）。`));
+  return out;
+}
+
 function lint(code) {
   const out = [], c = noStr(code);
   const fw = c.match(/[；，（）＂“”＝＋｛｝]/);
@@ -835,8 +928,7 @@ function lint(code) {
     const right = WORDS.find(x => x.toLowerCase() === w.toLowerCase());
     if (right) { seen.add(w); out.push(`「${w}」大小寫不對，要寫成「${right}」。Arduino 會分大小寫。`); }
   });
-  // else 一定要接在 if 那段的 } 後面
-  if (/[^}\s]\s*else\b/.test(c)) out.push('else 前面要先用 } 把 if 的那段關起來，寫成「} else {」。現在 else 被包在別的 { } 裡面了，請檢查每個 } 的位置。');
+  out.push(...blocks(code));
   // for (i = 0 …) 的 i 沒宣告
   (c.match(/for\s*\(\s*([A-Za-z_]\w*)\s*=/g) || []).forEach(m => {
     const v = m.match(/\(\s*(\w+)/)[1];
@@ -844,7 +936,6 @@ function lint(code) {
   });
   const cnt = (s, ch) => s.split(ch).length - 1;
   if (cnt(c, '(') !== cnt(c, ')')) out.push(`小括號沒有成對：( 有 ${cnt(c, '(')} 個、) 有 ${cnt(c, ')')} 個。`);
-  if (cnt(c, '{') !== cnt(c, '}')) out.push(`大括號沒有成對：{ 有 ${cnt(c, '{')} 個、} 有 ${cnt(c, '}')} 個。每個 { 都要有一個 } 收尾。`);
   c.split('\n').forEach((ln, i) => {
     const t = ln.trim();
     if (/\)$/.test(t) && !/^(if|for|while|else|void|int|bool|float|unsigned|long|switch|\}|#)/.test(t)) out.push(`第 ${i + 1} 行「${t.slice(0, 40)}」最後好像少了分號 ;`);
@@ -886,10 +977,10 @@ function levelHTML(id, lv, i, st) {
       <ol class="ord">${ord.map(k => `<li data-k="${k}"><code>${esc(lv.lines[k])}</code><span><button type="button" data-mv="-1" aria-label="往上">↑</button><button type="button" data-mv="1" aria-label="往下">↓</button></span></li>`).join('')}</ol>
       <pre class="pcode fixed">${esc(lv.tail)}</pre>`;
   } else {
-    const txt = (st.text || {})[i];
-    const rows = Math.min(30, (txt || lv.starter).split('\n').length + 2);
-    body = `<p class="src">在 <code>//</code> 中文步驟的下面，一句中文寫成一兩行程式。寫完按「檢查」。</p>
-      <textarea class="wcode" rows="${rows}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="在這裡寫程式">${esc(txt || lv.starter)}</textarea>`;
+    const txt = (st.text || {})[i], src = txt || lv.starter;
+    const rows = Math.min(30, src.split('\n').length + 2);
+    body = `<p class="src">在 <code>//</code> 中文步驟的下面，一句中文寫成一兩行程式。寫完按「檢查」。<br>小幫手：游標停在 <code>{</code> 或 <code>}</code> 旁邊，它的另一半會亮起來，用來確認每個 { 被哪個 } 關掉。</p>
+      <div class="ed"><pre class="gut" aria-hidden="true">${lineNums(src)}</pre><div class="edw"><pre class="hl" aria-hidden="true"><code>${highlight(src)}</code></pre><textarea class="wcode" rows="${rows}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="在這裡寫程式">${esc(src)}</textarea></div></div>`;
   }
   return `<div class="lv${done ? ' done' : ''}" id="lv-${id}-${i + 1}" data-i="${i}">
     <div class="lvh"><span class="lvn">第 ${i + 1} 關</span><b>${lv.title}</b><span class="lvk">${kname} ${star}</span><span class="lvok">✓ 過關</span></div>
@@ -950,6 +1041,7 @@ function bind(id, get, set) {
     root.querySelector('.pracn').textContent = n === d.levels.length ? `🎉 ${n} 關全部過關！打開下面的完整範例，比比看哪裡寫法不同。` : `已過關 ${n} / ${d.levels.length}`;
   };
   progress();
+  root.querySelectorAll('.wcode').forEach(t => paint(t, true));
   const used = {};
   const mine = (card, lv) => {
     if (lv.kind === 'blank') return fill(lv.code, [...card.querySelectorAll('.bl')].map(x => x.value));
@@ -1022,6 +1114,7 @@ function bind(id, get, set) {
     if (a === 'ans') { const box = card.querySelector('.ans'); box.hidden = !box.hidden; act.textContent = box.hidden ? '👀 看參考答案' : '🙈 收起答案'; }
     if (a === 'reset' && confirm('回到一開始的程式？你寫的內容會清掉。')) {
       card.querySelector('.wcode').value = lv.starter; const s = st(); delete s.text[i]; set(s); card.querySelector('.fb').innerHTML = '';
+      paint(card.querySelector('.wcode'));
     }
   });
   root.addEventListener('change', e => {
@@ -1036,6 +1129,7 @@ function bind(id, get, set) {
     const card = e.target.closest('.lv'); if (!card) return;
     const i = +card.dataset.i;
     if (e.target.classList.contains('bl')) e.target.classList.remove('ok', 'no');
+    if (e.target.classList.contains('wcode')) paint(e.target);
     clearTimeout(timer);
     timer = setTimeout(() => {
       const s = st();
@@ -1044,6 +1138,11 @@ function bind(id, get, set) {
       set(s);
     }, 400);
   });
+  // 上色層跟著捲動；游標移動時重畫成對括號
+  root.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('wcode')) sync(e.target); }, true);
+  const onCaret = e => { if (e.target.classList && e.target.classList.contains('wcode')) paint(e.target); };
+  ['keyup', 'click', 'focusin'].forEach(ev => root.addEventListener(ev, onCaret));
+  root.addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('wcode')) paint(e.target, true); });
   root.addEventListener('keydown', e => {                    // 在寫程式的框裡按 Tab 插入兩個空白
     if (e.key !== 'Tab' || !e.target.classList.contains('wcode') || e.shiftKey) return;
     e.preventDefault();
