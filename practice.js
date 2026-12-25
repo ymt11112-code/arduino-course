@@ -296,8 +296,10 @@ void loop() {
 
   // 3. 紅燈
 
-  // 4. 如果有人按過：嗶 8 下（每下 tone 200 毫秒，再 delay 500），然後把 walkRequest 改回 false
-  //    如果沒人按過：邊等 3 秒邊看按鈕
+  // 4. 如果有人按過：
+  //      用 for 重複 8 次，每一次：tone(BUZZ, 1000, 200) 響 0.2 秒，再 delay(500)
+  //      8 下都嗶完（for 的 } 後面），把 walkRequest 改回 false
+  //    否則（沒人按過）：邊等 3 秒邊看按鈕
 
 }`,
       tests: [
@@ -305,9 +307,11 @@ void loop() {
         [/waitAndWatch\s*\(\s*2000\s*\)/g, 1, '黃燈用 waitAndWatch(2000)', '黃燈要用 waitAndWatch(2000);'],
         [/light\s*\(\s*HIGH\s*,\s*LOW\s*,\s*LOW\s*\)/g, 1, '有切到紅燈', '紅燈：light(HIGH, LOW, LOW);'],
         [/if\s*\(\s*walkRequest(\s*==\s*true)?\s*\)/g, 1, '有問「剛剛有人按嗎」', '用 if (walkRequest) { … } 問有沒有人按過'],
-        [/for\s*\(/g, 1, '用 for 重複嗶', '嗶 8 下用 for 迴圈'],
-        [/walkRequest\s*=\s*false/g, 1, '嗶完有「忘掉」', '嗶完要 walkRequest = false;，不然每次紅燈都會嗶'],
-        [/else/g, 1, '沒人按時有照常等', '沒人按時：else { waitAndWatch(3000); }']
+        [c => /for\s*\(\s*int\s+(\w+)\s*=\s*0\s*;\s*\1\s*<\s*8\s*;|for\s*\(\s*int\s+(\w+)\s*=\s*1\s*;\s*\2\s*<=\s*8\s*;/.test(inside(c, WALK_IF)), 0, 'if 裡面用 for 重複 8 次', '嗶 8 下的 for 要寫在 if (walkRequest) { } 的大括號裡面，寫成 for (int i = 0; i < 8; i++) { … }（i 前面要有 int）'],
+        [c => /tone\s*\(\s*BUZZ\s*,\s*\d+\s*,\s*200\s*\)/.test(inside(inside(c, WALK_IF), /for\s*\(/)), 0, 'for 裡面每次響 0.2 秒', 'for 的 { } 裡面要有 tone(BUZZ, 1000, 200);。tone(腳位, 音高, 響多久)：第 2 個數字是音高（1000），第 3 個才是響幾毫秒（200）'],
+        [c => /delay\s*\(\s*500\s*\)/.test(inside(inside(c, WALK_IF), /for\s*\(/)), 0, 'for 裡面每響一下有停 0.5 秒', 'for 的 { } 裡面，tone 後面要加 delay(500);。tone 不會停下來等，沒有 delay 的話 8 聲會黏成一聲'],
+        [c => /walkRequest\s*=\s*false/.test(inside(c, WALK_IF)), 0, '嗶完有「忘掉」', '在 if 的大括號裡、for 的 } 後面加 walkRequest = false;，不然之後每次紅燈都會嗶'],
+        [c => /waitAndWatch\s*\(\s*3000\s*\)/.test(inside(c, /\}\s*else\b/)), 0, '沒人按時有照常等 3 秒', '先用 } 把 if 那段關起來，再寫 else { waitAndWatch(3000); }']
       ],
       hints: ['第 1 步只要兩行：\nlight(LOW, LOW, HIGH);\nwaitAndWatch(5000);', '第 4 步的骨架：\nif (walkRequest) {\n  ……嗶 8 下……\n  walkRequest = false;\n} else {\n  waitAndWatch(3000);\n}', '嗶 8 下：\nfor (int i = 0; i < 8; i++) {\n  tone(BUZZ, 1000, 200);\n  delay(500);\n}'],
       answer: `const int RED = 10, YELLOW = 9, GREEN = 8;
@@ -387,9 +391,9 @@ void loop() {
 }`,
       tests: [
         [/for\s*\(\s*int\s+\w+\s*=\s*0\s*;\s*\w+\s*<\s*3\s*;/g, 1, '用 for 重複 3 次', '用 for (int i = 0; i < 3; i++) 重複 3 次'],
-        [/(digitalWrite\s*\(\s*GREEN\s*,\s*LOW\s*\)|light\s*\(\s*LOW\s*,\s*LOW\s*,\s*LOW\s*\))/g, 1, '迴圈裡有讓綠燈暗', '迴圈裡要讓綠燈暗：digitalWrite(GREEN, LOW); 或 light(LOW, LOW, LOW);'],
-        [/(digitalWrite\s*\(\s*GREEN\s*,\s*HIGH\s*\)|light\s*\(\s*LOW\s*,\s*LOW\s*,\s*HIGH\s*\))/g, 2, '迴圈裡有讓綠燈亮', '迴圈裡要讓綠燈再亮：digitalWrite(GREEN, HIGH); 或 light(LOW, LOW, HIGH);'],
-        [/delay\s*\(\s*300\s*\)/g, 2, '暗、亮各等 0.3 秒', '暗和亮之後都要 delay(300);']
+        [c => /digitalWrite\s*\(\s*GREEN\s*,\s*LOW\s*\)|light\s*\(\s*LOW\s*,\s*LOW\s*,\s*LOW\s*\)/.test(inside(c, /for\s*\(/)), 0, '迴圈裡有讓綠燈暗', 'for 的 { } 裡面要讓綠燈暗：digitalWrite(GREEN, LOW); 或 light(LOW, LOW, LOW);'],
+        [c => /digitalWrite\s*\(\s*GREEN\s*,\s*HIGH\s*\)|light\s*\(\s*LOW\s*,\s*LOW\s*,\s*HIGH\s*\)/.test(inside(c, /for\s*\(/)), 0, '迴圈裡有讓綠燈亮', 'for 的 { } 裡面要讓綠燈再亮：digitalWrite(GREEN, HIGH); 或 light(LOW, LOW, HIGH);'],
+        [c => (inside(c, /for\s*\(/).match(/delay\s*\(\s*300\s*\)/g) || []).length >= 2, 0, '暗、亮各等 0.3 秒', 'for 的 { } 裡面，暗和亮之後都要 delay(300);（共 2 個）']
       ],
       hints: ['「重複 3 次」就是 for (int i = 0; i < 3; i++) { … }', '大括號裡放 4 行：暗、等、亮、等。', 'for (int i = 0; i < 3; i++) {\n  light(LOW, LOW, LOW);\n  delay(300);\n  light(LOW, LOW, HIGH);\n  delay(300);\n}'],
       answer: `const int RED = 10, YELLOW = 9, GREEN = 8;
@@ -575,9 +579,10 @@ void loop() {
         [/(count\s*\+\+|\+\+\s*count|count\s*\+=\s*1|count\s*=\s*count\s*\+\s*1)/g, 1, 'count 有加 1', 'count 要加 1：count++;'],
         [/(total\s*\+=\s*t\b|total\s*=\s*total\s*\+\s*t\b)/g, 1, 'total 有加上 t', 'total 要加上這次的時間：total += t;'],
         [/if\s*\(\s*count\s*==\s*5\s*\)/g, 1, '有判斷是不是第 5 次', '用 if (count == 5) 判斷（比較要用兩個等號 ==）'],
-        [/total\s*\/\s*5/g, 1, '有算 total / 5', '平均是 total / 5'],
-        [/count\s*=\s*0\s*;/g, 1, 'count 有歸零', '印完要 count = 0;'],
-        [/total\s*=\s*0\s*;/g, 1, 'total 有歸零', '印完要 total = 0;']
+        [c => /\btotal\s*\/\s*5/.test(inside(c, COUNT_IF)), 0, '有印出 total / 5', '在 if (count == 5) { } 的大括號裡印出 total / 5'],
+        [c => /(^|[^\w])count\s*=\s*0\s*;/.test(inside(c, COUNT_IF)), 0, 'count 有歸零', '在 if (count == 5) { } 的大括號裡、印完之後加 count = 0;'],
+        [c => /(^|[^\w])total\s*=\s*0\s*;/.test(inside(c, COUNT_IF)), 0, 'total 有歸零', '在 if (count == 5) { } 的大括號裡、印完之後加 total = 0;'],
+        [c => /count\s*\+\+|\+\+\s*count|count\s*\+=/.test(c) && !/count\s*\+\+|\+\+\s*count|count\s*\+=|total\s*\+=/.test(inside(c, COUNT_IF)), 0, '加 1、加總寫在 if 外面', 'count++; 和 total += t; 要寫在 if 的外面（每次都要做），不是只有第 5 次才做']
       ],
       hints: ['第 1 步兩行：\nint count = 0;\nfloat total = 0;', '第 2 步兩行：\ncount++;\ntotal += t;', '第 3 步：\nif (count == 5) {\n  Serial.print("平均：");\n  Serial.print(total / 5);\n  Serial.println(" ms");\n  count = 0;\n  total = 0;\n}'],
       answer: `const int LED = 8, BTN = 2;
@@ -698,8 +703,8 @@ void loop() {
       tests: [
         [/for\s*\(\s*int\s+i\s*=\s*0\s*;\s*i\s*(<=\s*255|<\s*256)\s*;\s*(i\s*\+\+|\+\+\s*i|i\s*\+=\s*1)\s*\)/g, 1, '有從 0 數到 255', '往上數：for (int i = 0; i <= 255; i++)'],
         [/for\s*\(\s*int\s+i\s*=\s*255\s*;\s*i\s*(>=\s*0|>\s*-1)\s*;\s*(i\s*--|--\s*i|i\s*-=\s*1)\s*\)/g, 1, '有從 255 數回 0', '往下數：for (int i = 255; i >= 0; i--)'],
-        [/analogWrite\s*\(\s*B\s*,\s*i\s*\)/g, 2, '兩個迴圈都有設定藍色亮度', '兩個迴圈裡都要 analogWrite(B, i);'],
-        [/delay\s*\(\s*\d+\s*\)/g, 2, '兩個迴圈都有等一下', '兩個迴圈裡都要 delay(5);，不然一下就跑完看不到']
+        [c => [0, 1].every(k => /analogWrite\s*\(\s*B\s*,\s*i\s*\)/.test(inside(c, /for\s*\(/, k))), 0, '兩個迴圈都有設定藍色亮度', '兩個 for 的 { } 裡面都要有 analogWrite(B, i);'],
+        [c => [0, 1].every(k => /delay\s*\(\s*\d+\s*\)/.test(inside(c, /for\s*\(/, k))), 0, '兩個迴圈都有等一下', '兩個 for 的 { } 裡面都要有 delay(5);，不然一下就跑完看不到']
       ],
       hints: ['for 的三個部分：從哪開始；做到什麼時候；每次怎麼變。往上數：for (int i = 0; i <= 255; i++)', '往下數：for (int i = 255; i >= 0; i--)，i-- 是每次減 1。', 'for (int i = 0; i <= 255; i++) {\n  analogWrite(B, i);\n  delay(5);\n}\n第二個迴圈照樣寫，只改 for 那一行。'],
       answer: `const int R = 9, G = 10, B = 11;
@@ -792,6 +797,30 @@ const blanksOf = code => { const out = []; code.replace(MARK, (m, s) => { out.pu
 const fill = (code, vals) => { let k = 0; return code.replace(MARK, (m, s) => { const v = vals ? (vals[k] || '').trim() : parseBlank(s).show; k++; return v || '___'; }); };
 const answerOf = lv => lv.kind === 'blank' ? fill(lv.code) : lv.kind === 'order' ? [lv.head, ...lv.lines, lv.tail].join('\n') : lv.answer;
 const strip = code => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+// 找到 head 後面那一對 { } 裡面的內容（找不到就回傳 ''）；用來檢查「這行有沒有寫在對的 { } 裡」
+const inside = (c, head, nth = 0) => {
+  const re = new RegExp(head.source, 'g'); let m;
+  for (let k = 0; (m = re.exec(c)); k++) {
+    if (k < nth) continue;
+    let p = m.index, par = 0;
+    for (; p < c.length; p++) {
+      const ch = c[p];
+      if (ch === '(') par++;
+      else if (ch === ')') par--;
+      else if (par <= 0 && ch === '{') break;
+      else if (par <= 0 && ch === ';') return '';
+    }
+    let depth = 0;
+    for (let q = p; q < c.length; q++) {
+      if (c[q] === '{') depth++;
+      else if (c[q] === '}' && --depth === 0) return c.slice(p + 1, q);
+    }
+    return c.slice(p + 1);
+  }
+  return '';
+};
+const WALK_IF = /if\s*\(\s*walkRequest(\s*==\s*true)?\s*\)/;
+const COUNT_IF = /if\s*\(\s*count\s*(==\s*5|>=\s*5)\s*\)/;
 const noStr = code => strip(code).replace(/"(\\.|[^"\\])*"/g, '""').replace(/'(\\.|[^'\\])*'/g, "''");
 
 // 新手最常犯的錯：大小寫、全形符號、少分號、括號沒成對
@@ -805,6 +834,13 @@ function lint(code) {
     if (WORDS.includes(w) || seen.has(w)) return;
     const right = WORDS.find(x => x.toLowerCase() === w.toLowerCase());
     if (right) { seen.add(w); out.push(`「${w}」大小寫不對，要寫成「${right}」。Arduino 會分大小寫。`); }
+  });
+  // else 一定要接在 if 那段的 } 後面
+  if (/[^}\s]\s*else\b/.test(c)) out.push('else 前面要先用 } 把 if 的那段關起來，寫成「} else {」。現在 else 被包在別的 { } 裡面了，請檢查每個 } 的位置。');
+  // for (i = 0 …) 的 i 沒宣告
+  (c.match(/for\s*\(\s*([A-Za-z_]\w*)\s*=/g) || []).forEach(m => {
+    const v = m.match(/\(\s*(\w+)/)[1];
+    if (!new RegExp(`\\b(int|long|byte)\\s+${v}\\b`).test(c)) out.push(`for 裡的 ${v} 沒有先宣告：要寫成 for (int ${v} = 0; …)，前面加 int。`);
   });
   const cnt = (s, ch) => s.split(ch).length - 1;
   if (cnt(c, '(') !== cnt(c, ')')) out.push(`小括號沒有成對：( 有 ${cnt(c, '(')} 個、) 有 ${cnt(c, ')')} 個。`);
@@ -952,6 +988,7 @@ function bind(id, get, set) {
     const code = card.querySelector('.wcode').value, c = strip(code);
     const items = lint(code).map(t => [false, t]);
     lv.tests.forEach(([re, min, ok, no]) => {
+      if (typeof re === 'function') { const pass = !!re(c); items.push([pass, pass ? ok : no]); return; }
       const n = (c.match(new RegExp(re.source, 'g')) || []).length;
       const pass = min < 0 ? n === 0 : n >= min;
       items.push([pass, pass ? ok : no]);
