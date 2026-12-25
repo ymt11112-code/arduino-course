@@ -825,33 +825,11 @@ const noStr = code => strip(code).replace(/"(\\.|[^"\\])*"/g, '""').replace(/'(\
 
 // 新手最常犯的錯：大小寫、全形符號、少分號、括號沒成對
 const WORDS = ['pinMode', 'digitalWrite', 'digitalRead', 'analogWrite', 'analogRead', 'delay', 'millis', 'micros', 'HIGH', 'LOW', 'OUTPUT', 'INPUT', 'INPUT_PULLUP', 'Serial', 'println', 'print', 'begin', 'tone', 'random', 'randomSeed', 'map', 'void', 'setup', 'loop', 'int', 'float', 'bool', 'true', 'false', 'if', 'else', 'for', 'while', 'return', 'const', 'unsigned', 'long'];
-// 程式上色（顏色跟 Arduino IDE 類似）＋ 標出游標旁邊那一對括號
-const CTRL = new Set(['if', 'else', 'for', 'while', 'do', 'return', 'break', 'continue', 'switch', 'case', 'default']);
-const TYPES = new Set(['void', 'int', 'long', 'unsigned', 'float', 'double', 'bool', 'boolean', 'byte', 'char', 'const', 'static', 'String', 'word']);
-const CONSTS = new Set(['HIGH', 'LOW', 'OUTPUT', 'INPUT', 'INPUT_PULLUP', 'true', 'false', 'LED_BUILTIN', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'Serial']);
-const HL = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|\b(\d+(?:\.\d+)?[UL]*)\b|([A-Za-z_]\w*)/g;
-function highlight(code, marks = []) {
-  let out = '', last = 0, m;
-  const gap = (a, b) => { let s = ''; for (let p = a; p < b; p++) { const ch = esc(code[p]); s += marks.includes(p) ? `<b class="br">${ch}</b>` : ch; } return s; };
-  HL.lastIndex = 0;
-  while ((m = HL.exec(code))) {
-    out += gap(last, m.index);
-    const w = m[0], e = esc(w);
-    if (m[1]) out += `<i class="c-cm">${e}</i>`;
-    else if (m[2]) out += `<i class="c-st">${e}</i>`;
-    else if (m[3]) out += `<i class="c-nu">${e}</i>`;
-    else if (CTRL.has(w)) out += `<i class="c-kw">${e}</i>`;
-    else if (TYPES.has(w)) out += `<i class="c-ty">${e}</i>`;
-    else if (CONSTS.has(w)) out += `<i class="c-co">${e}</i>`;
-    else if (/^\s*\(/.test(code.slice(HL.lastIndex, HL.lastIndex + 8))) out += `<i class="c-fn">${e}</i>`;
-    else out += e;
-    last = HL.lastIndex;
-  }
-  return out + gap(last, code.length) + (code.endsWith('\n') || !code ? ' ' : '');
-}
+// 程式上色用全站共用的 CODECOLOR（在 codehelp.js）
+const { highlight, HL } = window.CODECOLOR;
 // 游標旁邊如果是括號，找出它的另一半（略過註解、字串）
 function pairAt(code, pos) {
-  const mask = code.replace(HL, (w, cm, st) => (cm || st) ? w.replace(/[^\n]/g, ' ') : w);
+  const mask = code.replace(HL, (w, pp, cm, st) => (cm || st) ? w.replace(/[^\n]/g, ' ') : w);
   const OPEN = '({[', CLOSE = ')}]';
   for (const p of [pos - 1, pos]) {
     const ch = mask[p]; if (!ch) continue;
@@ -964,18 +942,19 @@ function levelHTML(id, lv, i, st) {
   if (lv.kind === 'blank') {
     const vals = (st.vals || {})[i] || [];
     let k = 0;
-    const html = esc(lv.code).replace(/\{\{(.+?)\}\}/g, (m, s) => {
-      const b = parseBlank(s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'));
-      const w = Math.max(3, b.show.length + 1);
+    // 空格先換成記號再上色，上色後再把記號換成輸入框
+    const specs = blanksOf(lv.code);
+    const html = highlight(lv.code.replace(MARK, '\uE000')).replace(/ $/, '').replace(/\uE000/g, () => {
+      const b = specs[k], w = Math.max(3, b.show.length + 1);
       return `<input class="bl" data-k="${k}" value="${esc(vals[k++] || '')}" size="${w}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="空格 ${k}">`;
     });
     body = `<p class="src">把空格填好（點空格就能打字）。填完按「檢查」。</p><pre class="pcode">${html}</pre>`;
   } else if (lv.kind === 'order') {
     const ord = ((st.ord || {})[i] && st.ord[i].length === lv.lines.length) ? st.ord[i] : shuffled(lv, id + i);
     body = `<p class="src">中間這幾行被打亂了。用 ↑ ↓ 把它們排回正確順序，再按「檢查」。</p>
-      <pre class="pcode fixed">${esc(lv.head)}</pre>
-      <ol class="ord">${ord.map(k => `<li data-k="${k}"><code>${esc(lv.lines[k])}</code><span><button type="button" data-mv="-1" aria-label="往上">↑</button><button type="button" data-mv="1" aria-label="往下">↓</button></span></li>`).join('')}</ol>
-      <pre class="pcode fixed">${esc(lv.tail)}</pre>`;
+      <pre class="pcode fixed">${highlight(lv.head).replace(/ $/, "")}</pre>
+      <ol class="ord">${ord.map(k => `<li data-k="${k}"><code>${highlight(lv.lines[k]).replace(/ $/, "")}</code><span><button type="button" data-mv="-1" aria-label="往上">↑</button><button type="button" data-mv="1" aria-label="往下">↓</button></span></li>`).join('')}</ol>
+      <pre class="pcode fixed">${highlight(lv.tail).replace(/ $/, "")}</pre>`;
   } else {
     const txt = (st.text || {})[i], src = txt || lv.starter;
     const rows = Math.min(30, src.split('\n').length + 2);
@@ -998,7 +977,7 @@ function levelHTML(id, lv, i, st) {
     </div>
     <div class="fb" role="status" aria-live="polite"></div>
     <ol class="hints"></ol>
-    <div class="ans" hidden><p class="src">這只是其中一種寫法。你的寫法不一樣，只要板子動作對就算過關。</p><pre class="pcode">${esc(answerOf(lv))}</pre></div>
+    <div class="ans" hidden><p class="src">這只是其中一種寫法。你的寫法不一樣，只要板子動作對就算過關。</p><pre class="pcode">${highlight(answerOf(lv)).replace(/ $/, "")}</pre></div>
     <div class="after"><b>📤 貼到 Arduino IDE 上傳，看看：</b><ul>${lv.see.map(t => `<li>${t}</li>`).join('')}</ul>
       ${lv.play ? `<p><b>🔬 再玩一下（改一個地方，先猜再上傳）：</b></p><ul>${lv.play.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
       <label class="inline"><input type="checkbox" data-act="done"${done ? ' checked' : ''}> 我上傳了，板子真的照這樣動 → 過關！</label></div>

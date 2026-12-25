@@ -202,6 +202,49 @@ const TRY = {
 };
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// 全站共用的程式上色（顏色跟 Arduino IDE 類似）：填空、排順序、寫程式框、範例程式、課文小段程式都用這一套
+const CTRL = new Set(['if', 'else', 'for', 'while', 'do', 'return', 'break', 'continue', 'switch', 'case', 'default']);
+const TYPES = new Set(['void', 'int', 'long', 'unsigned', 'float', 'double', 'bool', 'boolean', 'byte', 'char', 'const', 'static', 'String', 'word']);
+const CONSTS = new Set(['HIGH', 'LOW', 'OUTPUT', 'INPUT', 'INPUT_PULLUP', 'true', 'false', 'LED_BUILTIN', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'Serial']);
+const HL = /(#\w+)|(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|\b(\d+(?:\.\d+)?[UL]*)\b|([A-Za-z_]\w*)/g;
+function highlight(code, marks = []) {
+  let out = '', last = 0, m;
+  const gap = (a, b) => { let s = ''; for (let p = a; p < b; p++) { const ch = esc(code[p]); s += marks.includes(p) ? `<b class="br">${ch}</b>` : ch; } return s; };
+  HL.lastIndex = 0;
+  while ((m = HL.exec(code))) {
+    out += gap(last, m.index);
+    const w = m[0], e = esc(w);
+    if (m[1]) out += `<i class="c-kw">${e}</i>`;
+    else if (m[2]) out += `<i class="c-cm">${e}</i>`;
+    else if (m[3]) out += `<i class="c-st">${e}</i>`;
+    else if (m[4]) out += `<i class="c-nu">${e}</i>`;
+    else if (CTRL.has(w)) out += `<i class="c-kw">${e}</i>`;
+    else if (TYPES.has(w)) out += `<i class="c-ty">${e}</i>`;
+    else if (CONSTS.has(w)) out += `<i class="c-co">${e}</i>`;
+    else if (/^\s*\(/.test(code.slice(HL.lastIndex, HL.lastIndex + 8))) out += `<i class="c-fn">${e}</i>`;
+    else out += e;
+    last = HL.lastIndex;
+  }
+  return out + gap(last, code.length) + (code.endsWith('\n') || !code ? ' ' : '');
+}
+// 把頁面裡還沒上色的 <pre><code> 純文字程式上色
+function paintAll(root) {
+  (root || document).querySelectorAll('pre:not(.hl) > code:not(.hlc)').forEach(c => {
+    c.classList.add('hlc');
+    if (c.children.length) return;
+    c.innerHTML = highlight(c.textContent).replace(/ $/, '');
+  });
+}
+window.CODECOLOR = { highlight, HL, paintAll };
+// 頁面換內容（切換課程、打開提示）時，自動把新出現的程式上色
+let paintQueued = false;
+new MutationObserver(() => {
+  if (paintQueued) return;
+  paintQueued = true;
+  requestAnimationFrame(() => { paintQueued = false; paintAll(); });
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 const no = id => id.replace(/^l/, '');
 const rank = id => LESSONS.findIndex(l => l.id === id);
 const hits = (text, full) => TERMS.filter(t => t[0] !== 'comment' && t[0] !== 'punct' && t[3].test(full ? text : text.replace(/\/\/.*$/gm, '')));
@@ -216,7 +259,7 @@ function viewer(id, key) {
       if (t[1] === id && !seen.has(t[0])) { seen.add(t[0]); fresh = true; marks += `<i id="code-${t[0]}"></i>`; }
     });
     const has = NOTES[key][i + 1];
-    return `<span class="ln${fresh ? ' new' : ''}"${has ? ` tabindex="0" data-key="${key}" data-n="${i + 1}"` : ''}>${marks}${esc(line) || ' '}</span>`;
+    return `<span class="ln${fresh ? ' new' : ''}"${has ? ` tabindex="0" data-key="${key}" data-n="${i + 1}"` : ''}>${marks}${line ? highlight(line).replace(/ $/, '') : ' '}</span>`;
   }).join('');
   return `<div class="viewer" data-lesson="${id}">
     <div class="code"><div><span>${key}.ino</span><button type="button" data-copy="${key}">複製</button></div><pre><code>${lines}</code></pre></div>

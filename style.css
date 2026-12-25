@@ -154,7 +154,8 @@ ol.ord li span{display:flex;gap:4px}ol.ord li button{min-height:34px;min-width:3
 .ed .edw{position:relative;flex:1;min-width:0;margin-left:3.4em}
 .ed .hl{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#e4f1ee;background:none;border-radius:0}
 .ed .hl code{font:inherit;background:none;padding:0;color:inherit}
-.ed .hl i{font-style:normal}.ed .c-cm{color:#8aa6a1}.ed .c-st{color:#e6b673}.ed .c-nu{color:#7fe0c8}.ed .c-kw{color:#b6dc5c}.ed .c-ty{color:#6cc4f0}.ed .c-co{color:#82b1ff}.ed .c-fn{color:#ffa65c}
+/* 全站程式顏色（深色底，跟 Arduino IDE 類似） */
+i.c-cm,i.c-st,i.c-nu,i.c-kw,i.c-ty,i.c-co,i.c-fn{font-style:normal}.c-cm{color:#8aa6a1}.c-st{color:#e6b673}.c-nu{color:#7fe0c8}.c-kw{color:#b6dc5c}.c-ty{color:#6cc4f0}.c-co{color:#82b1ff}.c-fn{color:#ffa65c}
 .ed .hl b.br{font-weight:inherit;background:#3d6b2f;outline:1px solid #b6dc5c;border-radius:2px}
 .ed textarea.wcode{display:block;position:relative;width:100%;background:transparent;color:transparent;caret-color:#fff;border-radius:0;resize:none;overflow-x:auto;overflow-y:hidden;outline:none}
 .ed:focus-within{box-shadow:0 0 0 3px #6cc4f0}
