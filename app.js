@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // 公開的 GitHub Pages 預設給學生；本機與私人線上版預設教師試做
-let S = { mode: location.hostname.endsWith('github.io') ? 'student' : 'teacher', theme: {}, url: '', steps: {}, quiz: {}, notes: {}, pass: {}, parts: {}, data: {}, code: {} };
+let S = { mode: location.hostname.endsWith('github.io') ? 'student' : 'teacher', theme: {}, url: '', steps: {}, quiz: {}, notes: {}, pass: {}, parts: {}, data: {}, code: {}, prac: {} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const save = () => { S.updated = Date.now(); store(); SYNC.push(); };
@@ -134,7 +134,9 @@ function lessonPage(base) {
   ${l.wiringNote ? `<p class="note">${l.wiringNote}</p>` : ''}
   ${head(4, '一步一步做，做完就打勾')}<p class="stepbar"><progress id="stepp" max="${l.steps.length}" value="0"></progress> <span id="stept" role="status"></span></p>
   <ol class="steps">${l.steps.map((s, k) => `<li><label><input type="checkbox" data-step="${k}"${checked[k] ? ' checked' : ''}><span>${s}</span></label></li>`).join('')}</ol>
-  ${l.sketches.length ? `${head(5, '把程式傳進板子')}<p class="src">按「複製」，貼到 Arduino IDE，再按左上角的 → 上傳。</p>${CODEHELP.render(l.id, l.sketches, l.explain, codeBlock)}
+  ${l.sketches.length && PRACTICE.has(l.id) ? `${head(5, '自己寫程式：一關一關來')}${PRACTICE.render(l.id)}
+  <details class="full"><summary>📄 完整範例程式（關卡都過了、或卡很久，再打開對照）</summary><p class="src">把滑鼠移到（手機：點）任一行，旁邊會出現這行在做什麼。</p>${CODEHELP.render(l.id, l.sketches, l.explain, codeBlock)}</details>
+  ${codeBackup(l)}` : l.sketches.length ? `${head(5, '把程式傳進板子')}<p class="src">按「複製」，貼到 Arduino IDE，再按左上角的 → 上傳。</p>${CODEHELP.render(l.id, l.sketches, l.explain, codeBlock)}
   ${codeBackup(l)}` : `${head(5, '這個專題不用寫程式')}<p class="note">UNO 只當 5V 電源，接上 USB 就可以量測。</p>`}
   ${l.analysis ? `<p><a class="btn primary" href="#${l.analysis}">📈 開啟數據分析工具</a></p>` : ''}
   ${head(6, '卡住了？點開看看')}<p class="src">卡住很正常，解決它的過程就是很好的學習紀錄。</p>${l.trouble.map(([p, f]) => `<details><summary>${p}</summary><p>${f}</p></details>`).join('')}
@@ -156,6 +158,7 @@ function lessonPage(base) {
     $('stept').textContent = n === l.steps.length ? '🎉 全部完成！接著做小測驗。' : `完成 ${n} / ${l.steps.length} 步`;
   };
   stepInfo();
+  if (PRACTICE.has(l.id)) PRACTICE.bind(l.id, () => bucket('prac')[l.id] || {}, v => { bucket('prac')[l.id] = v; save(); });
   $('view').querySelectorAll('[data-jump]').forEach(b => b.onclick = () => $(b.dataset.jump).scrollIntoView({ behavior: 'smooth' }));
   $('view').querySelectorAll('[data-step]').forEach(c => c.onchange = () => {
     const a = bucket('steps')[l.stepsKey] || [];

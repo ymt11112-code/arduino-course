@@ -136,3 +136,23 @@ figure.dg{margin:10px 0;background:var(--soft);border-radius:12px;padding:8px 10
 svg.ovw{width:100%;min-width:620px;display:block}
 
 svg.bb{width:100%;display:block;background:#fff;border:1px solid var(--line);border-radius:14px}ol.howto.wh li{display:flex;gap:8px;align-items:flex-start}ol.howto.wh .wnum{width:24px;height:24px;font-size:13px}
+/* 自己寫程式：關卡 */
+.prac .lv{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:16px 0}.prac .lv.done{border-color:var(--ok)}
+.lvh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:18px}.lvn{background:var(--brand);color:#fff;border-radius:20px;padding:2px 12px;font-size:14px;font-weight:700}
+.lvk{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:1px 10px}.lvok{display:none;color:var(--ok);font-weight:700;margin-left:auto}.lv.done .lvok{display:inline}
+.lv .goal{margin:8px 0}.lv .think{background:var(--soft);border-radius:10px;padding:8px 14px;margin:8px 0}.lv .think ol{margin:4px 0;padding-left:1.4em}.lv details.think summary{cursor:pointer;font-weight:700}
+.lv .learn a{display:inline-block;margin:2px 6px 2px 0}
+.pcode{border-radius:10px;margin:8px 0;white-space:pre;line-height:1.9}.pcode.fixed{opacity:.75;margin:4px 0}
+.pcode input.bl{font:inherit;background:#fff8d6;color:#14302f;border:2px dashed #f0b400;border-radius:6px;padding:0 4px;margin:0 1px;min-width:3ch}
+.pcode input.bl.ok{background:#dff5e5;border:2px solid #1d7a3e}.pcode input.bl.no{background:#ffe1de;border:2px solid #b3261e}
+ol.ord{list-style:none;padding:0;margin:0;counter-reset:o}ol.ord li{display:flex;align-items:center;gap:8px;background:#10201f;color:#e4f1ee;border:2px solid #10201f;border-radius:8px;margin:4px 0;padding:2px 6px}
+ol.ord li.ok{border-color:#4cc38a}ol.ord li code{flex:1;white-space:pre;background:none;color:inherit;font:13.5px/1.6 ui-monospace,Consolas,monospace;overflow:auto}
+ol.ord li span{display:flex;gap:4px}ol.ord li button{min-height:34px;min-width:38px;padding:2px 8px;background:#e3f4ef;color:#14302f;border-color:#6fd0c4}
+textarea.wcode{font:13.5px/1.55 ui-monospace,Consolas,monospace;background:#10201f;color:#e4f1ee;border-color:#10201f;white-space:pre;overflow:auto;tab-size:2}
+.lvbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.lvbar .btn[disabled]{opacity:.5;cursor:default}
+.lv .fb ul{list-style:none;padding:8px 12px;margin:6px 0;border-radius:10px;background:var(--warn)}.lv .fb ul.good{background:var(--soft)}.lv .fb li.y{color:var(--ok)}.lv .fb li.n{color:var(--bad)}.lv .fb li{margin:3px 0}
+.lv ol.hints:empty{display:none}.lv ol.hints{background:var(--soft);border-radius:10px;padding:8px 14px 8px 2em}.lv ol.hints li{margin:4px 0;font-family:inherit}
+.lv .after{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}.lv .after ul{margin:4px 0}
+.pracbar progress{width:220px;height:12px;vertical-align:middle}details.full{margin:14px 0}details.full>summary{font-weight:700;cursor:pointer;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.card.habits ol{margin:6px 0;padding-left:1.4em}.card.habits li{margin:4px 0}
+.prac [hidden]{display:none!important}

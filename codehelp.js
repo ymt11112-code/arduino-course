@@ -265,6 +265,7 @@ return {
     pending = null;
     const el = document.getElementById(target);
     if (!el) return;
+    for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;   // 收起來的完整範例先打開
     const line = el.closest('.ln');
     if (!line) {
       el.scrollIntoView({ block: 'start' });
