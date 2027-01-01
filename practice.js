@@ -912,6 +912,14 @@ function lint(code) {
     const v = m.match(/\(\s*(\w+)/)[1];
     if (!new RegExp(`\\b(int|long|byte)\\s+${v}\\b`).test(c)) out.push(`for 裡的 ${v} 沒有先宣告：要寫成 for (int ${v} = 0; …)，前面加 int。`);
   });
+  // 拼字打錯（例如 ramdom → random）：只看「後面有括號」、而且程式裡沒有自己定義的名字
+  const dist = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  const FN = ['pinMode', 'digitalWrite', 'digitalRead', 'analogWrite', 'analogRead', 'delay', 'millis', 'micros', 'println', 'print', 'begin', 'tone', 'noTone', 'random', 'randomSeed', 'map', 'setup', 'loop'];
+  (c.match(/[A-Za-z_]\w*(?=\s*\()/g) || []).forEach(w => {
+    if (FN.includes(w) || seen.has(w) || w.length < 4 || new RegExp(`\\b(void|int|long|bool|float|byte|unsigned)\\s+${w}\\s*\\(`).test(c)) return;
+    const right = FN.find(x => x.toLowerCase() !== w.toLowerCase() && dist(x.toLowerCase(), w.toLowerCase()) <= (x.length >= 7 ? 2 : 1));
+    if (right) { seen.add(w); out.push(`「${w}」是不是打錯了？應該是「${right}」。拼錯的話 IDE 會說 '${w}' was not declared in this scope。`); }
+  });
   const cnt = (s, ch) => s.split(ch).length - 1;
   if (cnt(c, '(') !== cnt(c, ')')) out.push(`小括號沒有成對：( 有 ${cnt(c, '(')} 個、) 有 ${cnt(c, ')')} 個。`);
   c.split('\n').forEach((ln, i) => {
@@ -937,7 +945,7 @@ function levelHTML(id, lv, i, st) {
   const [kname, star] = KIND[lv.kind];
   const done = (st.done || [])[i];
   const learn = lv.learn ? lv.learn() : [];
-  const think = `<ol>${lv.think.map(t => `<li>${t}</li>`).join('')}</ol>`;
+  const think = `<ol>${lv.think.map(t => `<li>${terms(t)}</li>`).join('')}</ol>`;
   let body = '';
   if (lv.kind === 'blank') {
     const vals = (st.vals || {})[i] || [];
@@ -979,10 +987,94 @@ function levelHTML(id, lv, i, st) {
     <ol class="hints"></ol>
     <div class="ans" hidden><p class="src">這只是其中一種寫法。你的寫法不一樣，只要板子動作對就算過關。</p><pre class="pcode">${highlight(answerOf(lv)).replace(/ $/, "")}</pre></div>
     <div class="after"><b>📤 貼到 Arduino IDE 上傳，看看：</b><ul>${lv.see.map(t => `<li>${t}</li>`).join('')}</ul>
-      ${lv.play ? `<p><b>🔬 再玩一下（改一個地方，先猜再上傳）：</b></p><ul>${lv.play.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+      ${lv.play ? `<p><b>🔬 再玩一下（改一個地方，先猜再上傳）：</b></p><ul>${lv.play.map(t => `<li>${terms(t)}</li>`).join('')}</ul>` : ''}
       <label class="inline"><input type="checkbox" data-act="done"${done ? ' checked' : ''}> 我上傳了，板子真的照這樣動 → 過關！</label></div>
   </div>`;
 }
+
+/* ---------- 名詞小視窗：提示裡的指令點一下，就跳出白話說明 ---------- */
+// t：標題；d：白話說明；ex：例子；at：[第幾課, 複習的錨點]；first：第一次教的課（之前的課點到會標「新東西」）
+const GLOSS = {
+  'randomSeed': { t: 'randomSeed(…)：把亂數「洗牌」', d: 'random 其實是照一張固定的表在出數字，所以每次開機出的順序都一樣。randomSeed 就像開始前先洗牌：給它一個每次都不一樣的數字，亂數順序就每次都不同。只要在 setup 裡寫一次。', ex: 'randomSeed(analogRead(A5));   // 用 A5 的雜訊來洗牌', first: 'l2', at: ['l2', 'code-random'] },
+  'analogRead': { t: 'analogRead(腳位)：讀出 0～1023 的數字', d: '讀 A0～A5 這種「類比腳」上的電壓，變成 0（0V）到 1023（5V）之間的數字。digitalRead 只分「有電、沒電」兩種，analogRead 可以分成 1024 級。', ex: 'int v = analogRead(A0);   // 旋鈕轉到一半，大約讀到 512', first: 'l2', at: ['l2', 'code-aread'] },
+  'A5': { t: 'A5：板子下排的類比腳', d: 'Arduino 下排右邊有 A0～A5 六個類比腳。A5 如果什麼都沒接（空著），讀到的數字會因為空氣中的電磁雜訊一直亂跳，每次開機都不一樣，正好拿來給 randomSeed 洗牌。', ex: 'analogRead(A5)   // 空著的腳：每次讀都不太一樣', first: 'l2' },
+  'A0': { t: 'A0：板子下排的類比腳', d: 'A0～A5 可以用 analogRead 讀出 0～1023 的數字，用來接旋鈕、光敏電阻這種「不是只有開和關」的零件。', ex: 'int knob = analogRead(A0);', first: 'l3', at: ['l2', 'code-aread'] },
+  'random': { t: 'random(最小, 最大)：抽一個隨機數', d: '從「最小」到「最大減 1」之間隨便抽一個整數。注意最大那個數抽不到：random(2000, 6000) 會抽到 2000～5999。', ex: 'delay(random(2000, 6000));   // 隨機等 2～6 秒', first: 'l2', at: ['l2', 'code-random'] },
+  'millis': { t: 'millis()：板子開機到現在幾毫秒', d: '像看一眼時鐘。它自己一直在走，不會讓板子停下來。要算「過了多久」：現在再看一次時鐘，減掉剛才記下的時間。', ex: 'unsigned long start = millis();\n// ……\nunsigned long t = millis() - start;   // 過了多久', first: 'l1', at: ['l1', 'code-millis'] },
+  'unsigned long': { t: 'unsigned long：很大的「正整數盒子」', d: 'int 最大只裝得下 32767，但 millis() 幾秒就超過了。unsigned long 可以裝到 40 多億，而且沒有負數（unsigned＝沒有正負號），專門拿來裝時間。', ex: 'unsigned long start = millis();', first: 'l1', at: ['l1', 'code-millis'] },
+  'delay': { t: 'delay(毫秒)：原地等', d: '讓板子停下來等，等的時候什麼都不做（連按鈕都不看）。1000 毫秒＝1 秒。', ex: 'delay(500);   // 等 0.5 秒', first: 'l0', at: ['l0', 'code-delay'] },
+  'digitalWrite': { t: 'digitalWrite(腳位, HIGH/LOW)：送電或斷電', d: '讓某一支腳送出 5V（HIGH）或 0V（LOW），就像開關燈。', ex: 'digitalWrite(LED, HIGH);   // 亮', first: 'l0', at: ['l0', 'code-dwrite'] },
+  'digitalRead': { t: 'digitalRead(腳位)：讀有沒有電', d: '讀某一支腳現在是 HIGH 還是 LOW。接按鈕時用它看「有沒有被按」。', ex: 'if (digitalRead(BTN) == LOW) { … }   // 按下去了', first: 'l1', at: ['l1', 'code-dread'] },
+  'pinMode': { t: 'pinMode(腳位, 模式)：先決定這支腳的工作', d: '每支腳用之前要先說好：要「輸出」（OUTPUT，控制燈、蜂鳴器）還是「輸入」（INPUT_PULLUP，讀按鈕）。寫在 setup 裡。', ex: 'pinMode(LED, OUTPUT);', first: 'l0', at: ['l0', 'code-pinmode'] },
+  'OUTPUT': { t: 'OUTPUT：這支腳負責「送出去」', d: '接 LED、蜂鳴器這種要「被控制」的零件時用。要全部大寫。', ex: 'pinMode(LED, OUTPUT);', first: 'l0', at: ['l0', 'code-pinmode'] },
+  'INPUT_PULLUP': { t: 'INPUT_PULLUP：讀按鈕，打開內建彈簧', d: '板子裡面有一個像彈簧的電阻，平常把腳拉到 HIGH。按鈕按下去接到 GND，就變成 LOW。所以：沒按＝HIGH，按下＝LOW（跟直覺相反）。', ex: 'pinMode(BTN, INPUT_PULLUP);', first: 'l1', at: ['l1', 'code-pullup'] },
+  'HIGH': { t: 'HIGH：有電（5V）', d: '寫出去時代表「送電」，讀進來時代表「這支腳有電」。', ex: 'digitalWrite(LED, HIGH);', first: 'l0', at: ['l0', 'code-dwrite'] },
+  'LOW': { t: 'LOW：沒電（0V）', d: '寫出去時代表「斷電」，讀進來時代表「這支腳沒電」。用 INPUT_PULLUP 接按鈕時，按下去就讀到 LOW。', ex: 'digitalWrite(LED, LOW);', first: 'l0', at: ['l0', 'code-dwrite'] },
+  'Serial.begin': { t: 'Serial.begin(9600)：打開跟電腦說話的通道', d: '寫在 setup 裡一次。9600 是說話速度，序列埠監控視窗右下角也要選 9600，兩邊才聽得懂。', ex: 'Serial.begin(9600);', first: 'l0', at: ['l0', 'code-sbegin'] },
+  'Serial.println': { t: 'Serial.println(…)：印一行字，然後換行', d: '把文字或數字印到電腦的序列埠監控視窗。文字要用英文雙引號 " " 包起來；印完會換到下一行。', ex: 'Serial.println("開始囉");', first: 'l0', at: ['l0', 'code-println'] },
+  'Serial.print': { t: 'Serial.print(…)：印字，但不換行', d: '跟 println 一樣會印，但印完不換行，下一個 print 會接在同一行後面。用來拼出「反應時間：235 ms」這種一整行。', ex: 'Serial.print("反應時間：");\nSerial.print(t);\nSerial.println(" ms");', first: 'l2', at: ['l2', 'code-print'] },
+  'tone': { t: 'tone(腳位, 音高, 響多久)：讓蜂鳴器發聲', d: '第 2 個數字是音高（每秒振動幾次，越大越尖），第 3 個是響幾毫秒。tone 不會停下來等聲音響完，所以連續嗶要自己加 delay。', ex: 'tone(BUZZ, 1000, 200);   // 1000 的音高響 0.2 秒\ndelay(500);', first: 'l1', at: ['l1', 'code-tone'] },
+  'for': { t: 'for：重複做幾次', d: '括號裡分三段：從幾開始；做到什麼時候；每次怎麼變。大括號裡的東西就會被重複做。', ex: 'for (int i = 0; i < 3; i++) {\n  // 這裡會做 3 次（i = 0、1、2）\n}', first: 'l1', at: ['l1', 'code-for'] },
+  'while': { t: 'while (條件)：條件成立就一直做', d: '跟 if 很像，但 if 只問一次，while 會一直問、一直做，直到條件不成立才離開。大括號空的 {} 代表「什麼都不做，原地等」。', ex: 'while (digitalRead(BTN) == HIGH) {}   // 還沒按就一直等', first: 'l1', at: ['l1', 'code-while'] },
+  'if': { t: 'if (條件)：如果……就……', d: '括號裡的條件成立，才做大括號裡的事。不成立可以接 else（否則）。', ex: 'if (walkRequest) {\n  // 有人按過\n} else {\n  // 沒人按\n}', first: 'l1', at: ['l1', 'code-if'] },
+  'return': { t: 'return：馬上結束這一輪', d: '寫在 loop 裡時，代表「這一輪到此為止」，下面的程式都不做，直接從 loop 最上面重新開始。', ex: 'if (太早按) {\n  return;   // 這一回合作廢，重來\n}', first: 'l2', at: ['l2', 'code-return'] },
+  'bool': { t: 'bool：只裝 true 或 false 的盒子', d: '用來「記住一件事有沒有發生」，例如有沒有人按過按鈕。true＝是，false＝不是。', ex: 'bool walkRequest = false;   // 一開始：沒有人按', first: 'l1', at: ['l1', 'code-bool'] },
+  'float': { t: 'float：可以裝小數的盒子', d: 'int 只能裝整數，1234 ÷ 5 會變成 246（小數被丟掉）。用 float 才算得出 246.8。', ex: 'float total = 0;', first: 'l2', at: ['l2', 'code-float'] },
+  'analogWrite': { t: 'analogWrite(腳位, 0～255)：調亮度', d: '不是只有開和關，可以調成 256 級：0 全暗、255 全亮、128 大約一半。只有腳位旁邊有 ~ 符號的腳（3、5、6、9、10、11）可以用。', ex: 'analogWrite(B, 128);   // 藍色半亮', first: 'l3', at: ['l3', 'code-awrite'] },
+  'map': { t: 'map(值, 原最小, 原最大, 新最小, 新最大)：換算範圍', d: '像換匯率：把 0～1023 的數字，等比例換成 0～255。轉到一半（512）就會換成大約 127。', ex: 'int level = map(knob, 0, 1023, 0, 255);', first: 'l3', at: ['l3', 'code-map'] },
+  'true': { t: 'true / false：是 / 不是', d: 'bool 盒子只裝這兩種值。', ex: 'walkRequest = true;', first: 'l1', at: ['l1', 'code-bool'] },
+  'false': { t: 'true / false：是 / 不是', d: 'bool 盒子只裝這兩種值。', ex: 'walkRequest = false;', first: 'l1', at: ['l1', 'code-bool'] },
+  '++': { t: '++：加 1', d: 'count++ 就是 count = count + 1 的簡寫。', ex: 'count++;   // 5 變成 6', first: 'l2', at: ['l2', 'code-math'] },
+  '+=': { t: '+=：加上去', d: 'total += t 就是 total = total + t 的簡寫：把 t 加到 total 裡。', ex: 'total += t;', first: 'l2', at: ['l2', 'code-math'] },
+  '==': { t: '==：比較「是不是一樣」', d: '兩個等號是「問問題」：左右一樣嗎？一個等號 = 是「放進盒子」，兩個意思完全不同，寫錯是新手最常見的錯誤。', ex: 'if (count == 5) { … }   // count 是 5 嗎？', first: 'l1', at: ['l1', 'code-compare'] }
+};
+const GKEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
+const reEsc = k => k.split('').map(ch => '.+*?^$()|[]\\'.includes(ch) ? '\\' + ch : ch).join('').replace(' ', '\\s+');
+const GRE = new RegExp(GKEYS.map(k => /^\w/.test(k) ? `(?<![\\w.])${reEsc(k)}(?!\\w)` : reEsc(k)).join('|'), 'g');
+// 把一段（已經是 HTML 的）文字裡的名詞包成可以點的按鈕；每個名詞只包第一次出現
+function terms(html) {
+  const seen = new Set();
+  return html.split(/(<[^>]+>)/).map(part => part.startsWith('<') ? part : part.replace(GRE, m => {
+    const key = GLOSS[m] ? m : m.replace(/\s+/g, ' ');
+    if (!GLOSS[key] || seen.has(key)) return m;
+    seen.add(key);
+    return `<button type="button" class="term" data-term="${esc(key)}" aria-haspopup="dialog">${m}</button>`;
+  })).join('');
+}
+const LORDER = ['l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9'];
+function openTerm(btn, lessonId) {
+  closeTerm();
+  const g = GLOSS[btn.dataset.term]; if (!g) return;
+  const isNew = g.first && LORDER.indexOf(g.first) >= LORDER.indexOf(lessonId);
+  const pop = document.createElement('div');
+  pop.className = 'gpop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', g.t);
+  pop.innerHTML = `<button type="button" class="gx" aria-label="關閉">✕</button>
+    <b>${isNew ? '<span class="gnew">🆕 新東西</span> ' : ''}${esc(g.t)}</b>
+    <p>${g.d}</p>${g.ex ? `<pre><code>${highlight(g.ex).replace(/ $/, '')}</code></pre>` : ''}
+    ${g.at && typeof pill === 'function' ? `<p class="gmore">想看更多：${pill(g.at[0], g.at[1], '到課程裡複習', lessonId)}</p>` : ''}`;
+  document.body.appendChild(pop);
+  const r = btn.getBoundingClientRect(), w = Math.min(360, innerWidth - 16);
+  pop.style.width = w + 'px';
+  pop.style.left = (scrollX + Math.max(8, Math.min(r.left, innerWidth - w - 8))) + 'px';
+  const below = r.bottom + 8, h = pop.offsetHeight;   // 下面放得下就放下面，不然放上面；跟著頁面一起捲
+  pop.style.top = (scrollY + (below + h < innerHeight - 8 ? below : Math.max(8, r.top - h - 8))) + 'px';
+  btn.setAttribute('aria-expanded', 'true');
+  pop._btn = btn;
+  pop.querySelector('.gx').focus();
+}
+function closeTerm() {
+  const p = document.querySelector('.gpop'); if (!p) return;
+  if (p._btn) p._btn.setAttribute('aria-expanded', 'false');
+  p.remove();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button.term');
+  if (b) { e.preventDefault(); const l = b.closest('[data-lesson]'); openTerm(b, l ? l.dataset.lesson : ''); return; }
+  if (e.target.closest('.gx') || (!e.target.closest('.gpop') && document.querySelector('.gpop'))) closeTerm();
+  if (e.target.closest('.gpop a')) closeTerm();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.gpop')) { const b = document.querySelector('.gpop')._btn; closeTerm(); if (b) b.focus(); } });
+addEventListener('hashchange', closeTerm);
 
 const HABITS = `<div class="card habits"><b>✍️ 寫程式的 4 個好習慣（每一課都用得到）</b>
   <ol><li><b>先用中文寫步驟</b>：寫成 <code>// 註解</code>，一句一件事。</li>
@@ -1080,13 +1172,15 @@ function bind(id, get, set) {
       const s = st(); s.ord[i] = [...card.querySelectorAll('.ord li')].map(x => +x.dataset.k); set(s);
       return;
     }
+    if (e.target.closest('button.term')) return;
     const act = e.target.closest('[data-act]'); if (!act) return;
     const a = act.dataset.act;
     if (a === 'check') check(card, lv, i);
     if (a === 'copy') copyText(mine(card, lv), ok => say(card, [[ok, ok ? '已複製！到 Arduino IDE：全選（Ctrl+A）→ 貼上（Ctrl+V）→ 按「→ 上傳」。' : '複製失敗，請手動選取程式再複製。']], ok));
     if (a === 'hint') {
       const k = used[i] = Math.min((used[i] || 0) + 1, lv.hints.length);
-      card.querySelector('.hints').innerHTML = lv.hints.slice(0, k).map(h => `<li>${esc(h).replace(/\n/g, '<br>')}</li>`).join('');
+      card.querySelector('.hints').innerHTML = lv.hints.slice(0, k).map(h => `<li>${terms(esc(h)).replace(/\n/g, '<br>')}</li>`).join('');
+      const hl = card.querySelector('.hints'); if (hl.querySelector('.term')) hl.insertAdjacentHTML('beforeend', '<li class="tip">👆 有虛線的字可以點，會跳出白話說明。</li>');
       act.textContent = `💡 給我提示（${k}/${lv.hints.length}）`;
       if (k === lv.hints.length) { card.querySelector('[data-act="ans"]').hidden = false; act.disabled = true; }
     }
