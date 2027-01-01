@@ -576,6 +576,7 @@ void loop() {
       tests: [
         [/int\s+count\s*=\s*0/g, 1, '有 count 盒子', '在最上面宣告：int count = 0;'],
         [/float\s+total\s*=\s*0/g, 1, '有 total 盒子（float）', '在最上面宣告：float total = 0;（用 float 才算得出小數）'],
+        [c => !/\b(int|float|long)\s+(count|total)\b/.test(inside(c, /void\s+loop\s*\(\s*\)/)), 0, '盒子放在 loop 外面（最上面）', 'count 和 total 要在程式最上面、loop 外面宣告。寫在 loop 裡面的話，每一輪都會重新做一個新盒子、又從 0 開始，count 永遠到不了 5，平均就永遠不會印出來'],
         [/(count\s*\+\+|\+\+\s*count|count\s*\+=\s*1|count\s*=\s*count\s*\+\s*1)/g, 1, 'count 有加 1', 'count 要加 1：count++;'],
         [/(total\s*\+=\s*t\b|total\s*=\s*total\s*\+\s*t\b)/g, 1, 'total 有加上 t', 'total 要加上這次的時間：total += t;'],
         [/if\s*\(\s*count\s*==\s*5\s*\)/g, 1, '有判斷是不是第 5 次', '用 if (count == 5) 判斷（比較要用兩個等號 ==）'],
