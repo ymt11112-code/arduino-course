@@ -196,10 +196,10 @@ function chooser() {
 
 function quiz(l) {
   const f = $('quiz');
-  const items = l.quiz.map(([q, opts, why]) => {
+  const items = l.quiz.map(([q, opts, why, see]) => {
     const order = opts.map((t, k) => ({ t, ok: k === 0 }));
     for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
-    return { q, why, order };
+    return { q, why, order, see };
   });
   const best = quizBest(l.id);
   f.innerHTML = (best != null ? `<p class="src">最高紀錄：${best} / ${l.quiz.length}</p>` : '') +
@@ -216,6 +216,7 @@ function quiz(l) {
       fs.className = pick.ok ? 'right' : 'wrong';
       w.hidden = false;
       w.textContent = (pick.ok ? '✓ 答對。' : `✗ 正解：${it.order.find(o => o.ok).t}。`) + it.why;
+      if (it.see && typeof pill === 'function') w.insertAdjacentHTML('beforeend', ' 📘 ' + pill(l.id, it.see, '回去看這一段', l.id));   // 題目有對應的觀念卡，就附複習連結
     });
     $('score').textContent = `${score} / ${items.length}` + (score >= items.length - 1 ? '，通過！' : '，回頭看觀念再試一次（最多錯 1 題才通過）。');
     bucket('quiz')[l.id] = Math.max(score, quizBest(l.id) || 0); save();
