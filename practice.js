@@ -585,7 +585,7 @@ void loop() {
         [c => /(^|[^\w])total\s*=\s*0\s*;/.test(inside(c, COUNT_IF)), 0, 'total 有歸零', '在 if (count == 5) { } 的大括號裡、印完之後加 total = 0;'],
         [c => /count\s*\+\+|\+\+\s*count|count\s*\+=/.test(c) && !/count\s*\+\+|\+\+\s*count|count\s*\+=|total\s*\+=/.test(inside(c, COUNT_IF)), 0, '加 1、加總寫在 if 外面', 'count++; 和 total += t; 要寫在 if 的外面（每次都要做），不是只有第 5 次才做']
       ],
-      hints: ['第 1 步兩行：\nint count = 0;\nfloat total = 0;', '第 2 步兩行：\ncount++;\ntotal += t;', '第 3 步：\nif (count == 5) {\n  Serial.print("平均：");\n  Serial.print(total / 5);\n  Serial.println(" ms");\n  count = 0;\n  total = 0;\n}'],
+      hints: ['第 1 步兩行，寫在程式最上面（loop 外面），只寫這一次：\nint count = 0;\nfloat total = 0;', '第 2 步兩行，寫在 loop 裡面。盒子已經有了，這裡只要「用」，前面不要再加 int：\ncount++;\ntotal += t;', '第 3 步：\nif (count == 5) {\n  Serial.print("平均：");\n  Serial.print(total / 5);\n  Serial.println(" ms");\n  count = 0;\n  total = 0;\n}'],
       answer: `const int LED = 8, BTN = 2;
 int count = 0;
 float total = 0;
